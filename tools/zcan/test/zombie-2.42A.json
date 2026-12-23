@@ -1,0 +1,2146 @@
+{
+ "Inverter": {
+  "unit": "0=None, 1=Leaf_Gen1, 2=GS450H, 3=UserCAN, 4=OpenI, 5=Prius_Gen3, 6=Outlander, 7=GS300H, 8=RearOutlander",
+  "id": 5,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 8.0,
+  "default": 0.0,
+  "category": "General Setup",
+  "i": 0
+ },
+ "Vehicle": {
+  "unit": "0=BMW_E46, 1=BMW_E6x+, 2=Classic, 3=None, 5=BMW_E39, 6=VAG, 7=Subaru, 8=BMW_E31, 9=BMW_Z3",
+  "id": 6,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 9.0,
+  "default": 0.0,
+  "category": "General Setup",
+  "i": 1
+ },
+ "GearLvr": {
+  "unit": "0=None, 1=BMW_F30, 2=JLR_G1, 3=JLR_G2, 4=BMW_E65",
+  "id": 108,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 4.0,
+  "default": 0.0,
+  "category": "General Setup",
+  "i": 2
+ },
+ "Transmission": {
+  "unit": "0=Manual, 1=Auto",
+  "id": 78,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 1.0,
+  "default": 0.0,
+  "category": "General Setup",
+  "i": 3
+ },
+ "interface": {
+  "unit": "0=Unused, 1=i3LIM, 2=Chademo, 3=CPC, 4=Foccci",
+  "id": 39,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 4.0,
+  "default": 0.0,
+  "category": "General Setup",
+  "i": 4
+ },
+ "chargemodes": {
+  "unit": "0=Off, 1=EXT_DIGI, 2=Volt_Ampera, 3=Leaf_PDM, 4=TeslaOI, 5=Out_lander, 6=Elcon",
+  "id": 37,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 6.0,
+  "default": 0.0,
+  "category": "General Setup",
+  "i": 5
+ },
+ "BMS_Mode": {
+  "unit": "0=Off, 1=SimpBMS, 2=TiDaisychainSingle, 3=TiDaisychainDual, 4=LeafBms, 5=RenaultKangoo33",
+  "id": 90,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 5.0,
+  "default": 0.0,
+  "category": "General Setup",
+  "i": 6
+ },
+ "ShuntType": {
+  "unit": "0=None, 1=ISA, 2=SBOX, 3=VAG. 4=ISA_udcsw",
+  "id": 88,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 4.0,
+  "default": 0.0,
+  "category": "General Setup",
+  "i": 7
+ },
+ "InverterCan": {
+  "unit": "0=CAN1, 1=CAN2",
+  "id": 70,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 1.0,
+  "default": 0.0,
+  "category": "General Setup",
+  "i": 8
+ },
+ "VehicleCan": {
+  "unit": "0=CAN1, 1=CAN2",
+  "id": 71,
+  "value": 1.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 1.0,
+  "default": 1.0,
+  "category": "General Setup",
+  "i": 9
+ },
+ "ShuntCan": {
+  "unit": "0=CAN1, 1=CAN2",
+  "id": 72,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 1.0,
+  "default": 0.0,
+  "category": "General Setup",
+  "i": 10
+ },
+ "LimCan": {
+  "unit": "0=CAN1, 1=CAN2",
+  "id": 73,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 1.0,
+  "default": 0.0,
+  "category": "General Setup",
+  "i": 11
+ },
+ "ChargerCan": {
+  "unit": "0=CAN1, 1=CAN2",
+  "id": 74,
+  "value": 1.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 1.0,
+  "default": 1.0,
+  "category": "General Setup",
+  "i": 12
+ },
+ "BMSCan": {
+  "unit": "0=CAN1, 1=CAN2",
+  "id": 89,
+  "value": 1.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 1.0,
+  "default": 1.0,
+  "category": "General Setup",
+  "i": 13
+ },
+ "OBD2Can": {
+  "unit": "0=CAN1, 1=CAN2",
+  "id": 96,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 1.0,
+  "default": 0.0,
+  "category": "General Setup",
+  "i": 14
+ },
+ "CanMapCan": {
+  "unit": "0=CAN1, 1=CAN2",
+  "id": 97,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 1.0,
+  "default": 0.0,
+  "category": "General Setup",
+  "i": 15
+ },
+ "DCDCCan": {
+  "unit": "0=CAN1, 1=CAN2",
+  "id": 107,
+  "value": 1.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 1.0,
+  "default": 1.0,
+  "category": "General Setup",
+  "i": 16
+ },
+ "HeaterCan": {
+  "unit": "0=CAN1, 1=CAN2",
+  "id": 138,
+  "value": 1.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 1.0,
+  "default": 1.0,
+  "category": "General Setup",
+  "i": 17
+ },
+ "MotActive": {
+  "unit": "0=Mg1and2, 1=Mg1, 2=Mg2, 3=BlendingMG2and1",
+  "id": 129,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 3.0,
+  "default": 0.0,
+  "category": "General Setup",
+  "i": 18
+ },
+ "ConfigCANOI": {
+  "unit": "0=Off, 1=On, 2=na",
+  "id": 149,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 1.0,
+  "default": 0.0,
+  "category": "General Setup",
+  "i": 19
+ },
+ "UseRS232": {
+  "unit": "0=Off, 1=On, 2=na",
+  "id": 155,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 1.0,
+  "default": 0.0,
+  "category": "General Setup",
+  "i": 20
+ },
+ "DriveInhibit": {
+  "unit": "0=Off,1=Plug detect",
+  "id": 156,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 1.0,
+  "default": 0.0,
+  "category": "General Setup",
+  "i": 21
+ },
+ "potmin": {
+  "unit": "dig",
+  "id": 7,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 4095.0,
+  "default": 0.0,
+  "category": "Throttle",
+  "i": 22
+ },
+ "potmax": {
+  "unit": "dig",
+  "id": 8,
+  "value": 4095.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 4095.0,
+  "default": 4095.0,
+  "category": "Throttle",
+  "i": 23
+ },
+ "pot2min": {
+  "unit": "dig",
+  "id": 9,
+  "value": 4095.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 4095.0,
+  "default": 4095.0,
+  "category": "Throttle",
+  "i": 24
+ },
+ "pot2max": {
+  "unit": "dig",
+  "id": 10,
+  "value": 4095.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 4095.0,
+  "default": 4095.0,
+  "category": "Throttle",
+  "i": 25
+ },
+ "regenrpm": {
+  "unit": "rpm",
+  "id": 60,
+  "value": 1500.0,
+  "isparam": true,
+  "minimum": 100.0,
+  "maximum": 10000.0,
+  "default": 1500.0,
+  "category": "Throttle",
+  "i": 26
+ },
+ "regenendrpm": {
+  "unit": "rpm",
+  "id": 126,
+  "value": 100.0,
+  "isparam": true,
+  "minimum": 100.0,
+  "maximum": 10000.0,
+  "default": 100.0,
+  "category": "Throttle",
+  "i": 27
+ },
+ "regenmax": {
+  "unit": "%",
+  "id": 61,
+  "value": -10.0,
+  "isparam": true,
+  "minimum": -35.0,
+  "maximum": 0.0,
+  "default": -10.0,
+  "category": "Throttle",
+  "i": 28
+ },
+ "regenBrake": {
+  "unit": "%",
+  "id": 122,
+  "value": -10.0,
+  "isparam": true,
+  "minimum": -35.0,
+  "maximum": 0.0,
+  "default": -10.0,
+  "category": "Throttle",
+  "i": 29
+ },
+ "regenramp": {
+  "unit": "%/10ms",
+  "id": 68,
+  "value": 1.0,
+  "isparam": true,
+  "minimum": 0.1,
+  "maximum": 100.0,
+  "default": 1.0,
+  "category": "Throttle",
+  "i": 30
+ },
+ "potmode": {
+  "unit": "0=SingleChannel, 1=DualChannel",
+  "id": 11,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 1.0,
+  "default": 0.0,
+  "category": "Throttle",
+  "i": 31
+ },
+ "dirmode": {
+  "unit": "0=Button, 1=Switch, 2=ButtonReversed, 3=SwitchReversed, 4=DefaultForward",
+  "id": 12,
+  "value": 1.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 4.0,
+  "default": 1.0,
+  "category": "Throttle",
+  "i": 32
+ },
+ "DirChange": {
+  "unit": "0=None, 1=SpeedThres, 2=SpeedBrake",
+  "id": 147,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 2.0,
+  "default": 0.0,
+  "category": "Throttle",
+  "i": 33
+ },
+ "DirChangeRpm": {
+  "unit": "rpm",
+  "id": 139,
+  "value": 500.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 20000.0,
+  "default": 500.0,
+  "category": "Throttle",
+  "i": 34
+ },
+ "reversemotor": {
+  "unit": "0=Off, 1=On, 2=na",
+  "id": 127,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 1.0,
+  "default": 0.0,
+  "category": "Throttle",
+  "i": 35
+ },
+ "throtramp": {
+  "unit": "%/10ms",
+  "id": 13,
+  "value": 10.0,
+  "isparam": true,
+  "minimum": 0.1,
+  "maximum": 100.0,
+  "default": 10.0,
+  "category": "Throttle",
+  "i": 36
+ },
+ "throtramprpm": {
+  "unit": "rpm",
+  "id": 14,
+  "value": 20000.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 20000.0,
+  "default": 20000.0,
+  "category": "Throttle",
+  "i": 37
+ },
+ "revlim": {
+  "unit": "rpm",
+  "id": 15,
+  "value": 6000.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 20000.0,
+  "default": 6000.0,
+  "category": "Throttle",
+  "i": 38
+ },
+ "revRegen": {
+  "unit": "0=Off, 1=On, 2=na",
+  "id": 137,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 1.0,
+  "default": 0.0,
+  "category": "Throttle",
+  "i": 39
+ },
+ "udcmin": {
+  "unit": "V",
+  "id": 19,
+  "value": 450.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 1000.0,
+  "default": 450.0,
+  "category": "Throttle",
+  "i": 40
+ },
+ "udclim": {
+  "unit": "V",
+  "id": 20,
+  "value": 520.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 1000.0,
+  "default": 520.0,
+  "category": "Throttle",
+  "i": 41
+ },
+ "idcmax": {
+  "unit": "A",
+  "id": 21,
+  "value": 5000.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 5000.0,
+  "default": 5000.0,
+  "category": "Throttle",
+  "i": 42
+ },
+ "idcmin": {
+  "unit": "A",
+  "id": 22,
+  "value": -5000.0,
+  "isparam": true,
+  "minimum": -5000.0,
+  "maximum": 0.0,
+  "default": -5000.0,
+  "category": "Throttle",
+  "i": 43
+ },
+ "tmphsmax": {
+  "unit": "°C",
+  "id": 23,
+  "value": 85.0,
+  "isparam": true,
+  "minimum": 50.0,
+  "maximum": 150.0,
+  "default": 85.0,
+  "category": "Throttle",
+  "i": 44
+ },
+ "tmpmmax": {
+  "unit": "°C",
+  "id": 24,
+  "value": 300.0,
+  "isparam": true,
+  "minimum": 70.0,
+  "maximum": 300.0,
+  "default": 300.0,
+  "category": "Throttle",
+  "i": 45
+ },
+ "throtmax": {
+  "unit": "%",
+  "id": 25,
+  "value": 100.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 100.0,
+  "default": 100.0,
+  "category": "Throttle",
+  "i": 46
+ },
+ "throtmin": {
+  "unit": "%",
+  "id": 26,
+  "value": -100.0,
+  "isparam": true,
+  "minimum": -100.0,
+  "maximum": 0.0,
+  "default": -100.0,
+  "category": "Throttle",
+  "i": 47
+ },
+ "throtmaxRev": {
+  "unit": "%",
+  "id": 123,
+  "value": 30.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 100.0,
+  "default": 30.0,
+  "category": "Throttle",
+  "i": 48
+ },
+ "throtdead": {
+  "unit": "%",
+  "id": 76,
+  "value": 10.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 50.0,
+  "default": 10.0,
+  "category": "Throttle",
+  "i": 49
+ },
+ "RegenBrakeLight": {
+  "unit": "%",
+  "id": 128,
+  "value": -15.0,
+  "isparam": true,
+  "minimum": -100.0,
+  "maximum": 0.0,
+  "default": -15.0,
+  "category": "Throttle",
+  "i": 50
+ },
+ "throtrpmfilt": {
+  "unit": "rpm/10ms",
+  "id": 131,
+  "value": 15.0,
+  "isparam": true,
+  "minimum": 0.1,
+  "maximum": 200.0,
+  "default": 15.0,
+  "category": "Throttle",
+  "i": 51
+ },
+ "Gear": {
+  "unit": "0=LOW, 1=HIGH, 2=AUTO, 3=HIGHFWDLOWREV",
+  "id": 27,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 3.0,
+  "default": 0.0,
+  "category": "Gearbox Control",
+  "i": 52
+ },
+ "OilPump": {
+  "unit": "%",
+  "id": 28,
+  "value": 50.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 100.0,
+  "default": 50.0,
+  "category": "Gearbox Control",
+  "i": 53
+ },
+ "cruisestep": {
+  "unit": "rpm",
+  "id": 29,
+  "value": 200.0,
+  "isparam": true,
+  "minimum": 1.0,
+  "maximum": 1000.0,
+  "default": 200.0,
+  "category": "Cruise Control",
+  "i": 54
+ },
+ "cruiseramp": {
+  "unit": "rpm/100ms",
+  "id": 30,
+  "value": 20.0,
+  "isparam": true,
+  "minimum": 1.0,
+  "maximum": 1000.0,
+  "default": 20.0,
+  "category": "Cruise Control",
+  "i": 55
+ },
+ "regenlevel": {
+  "unit": "",
+  "id": 31,
+  "value": 2.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 3.0,
+  "default": 2.0,
+  "category": "Cruise Control",
+  "i": 56
+ },
+ "udcsw": {
+  "unit": "V",
+  "id": 32,
+  "value": 330.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 1000.0,
+  "default": 330.0,
+  "category": "Contactor Control",
+  "i": 57
+ },
+ "cruiselight": {
+  "unit": "0=Off, 1=On, 2=na",
+  "id": 33,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 1.0,
+  "default": 0.0,
+  "category": "Contactor Control",
+  "i": 58
+ },
+ "errlights": {
+  "unit": "0=Off, 4=EPC, 8=engine",
+  "id": 34,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 255.0,
+  "default": 0.0,
+  "category": "Contactor Control",
+  "i": 59
+ },
+ "CAN3Speed": {
+  "unit": "0=k33.3, 1=k500, 2=k100",
+  "id": 77,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 2.0,
+  "default": 0.0,
+  "category": "Communication",
+  "i": 60
+ },
+ "BattCap": {
+  "unit": "kWh",
+  "id": 38,
+  "value": 22.0,
+  "isparam": true,
+  "minimum": 0.1,
+  "maximum": 250.0,
+  "default": 22.0,
+  "category": "Charger Control",
+  "i": 61
+ },
+ "Voltspnt": {
+  "unit": "V",
+  "id": 40,
+  "value": 395.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 1000.0,
+  "default": 395.0,
+  "category": "Charger Control",
+  "i": 62
+ },
+ "Pwrspnt": {
+  "unit": "W",
+  "id": 41,
+  "value": 1500.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 12000.0,
+  "default": 1500.0,
+  "category": "Charger Control",
+  "i": 63
+ },
+ "IdcTerm": {
+  "unit": "A",
+  "id": 56,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 150.0,
+  "default": 0.0,
+  "category": "Charger Control",
+  "i": 64
+ },
+ "CCS_ICmd": {
+  "unit": "A",
+  "id": 42,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 150.0,
+  "default": 0.0,
+  "category": "Charger Control",
+  "i": 65
+ },
+ "CCS_ILim": {
+  "unit": "A",
+  "id": 43,
+  "value": 100.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 350.0,
+  "default": 100.0,
+  "category": "Charger Control",
+  "i": 66
+ },
+ "CCS_SOCLim": {
+  "unit": "%",
+  "id": 44,
+  "value": 80.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 100.0,
+  "default": 80.0,
+  "category": "Charger Control",
+  "i": 67
+ },
+ "SOCFC": {
+  "unit": "%",
+  "id": 79,
+  "value": 50.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 100.0,
+  "default": 50.0,
+  "category": "Charger Control",
+  "i": 68
+ },
+ "Chgctrl": {
+  "unit": "0=Enable, 1=Disable, 2=Timer",
+  "id": 45,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 2.0,
+  "default": 0.0,
+  "category": "Charger Control",
+  "i": 69
+ },
+ "ChgAcVolt": {
+  "unit": "Vac",
+  "id": 120,
+  "value": 240.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 250.0,
+  "default": 240.0,
+  "category": "Charger Control",
+  "i": 70
+ },
+ "ChgEff": {
+  "unit": "%",
+  "id": 121,
+  "value": 90.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 100.0,
+  "default": 90.0,
+  "category": "Charger Control",
+  "i": 71
+ },
+ "ConfigFoccci": {
+  "unit": "0=Off, 1=On, 2=na",
+  "id": 133,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 1.0,
+  "default": 0.0,
+  "category": "Charger Control",
+  "i": 72
+ },
+ "DCdc_Type": {
+  "unit": "0=NoDCDC, 1=TeslaG2, 2=DCDCElcon",
+  "id": 105,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 2.0,
+  "default": 0.0,
+  "category": "DC-DC Converter",
+  "i": 73
+ },
+ "DCSetPnt": {
+  "unit": "V",
+  "id": 106,
+  "value": 14.0,
+  "isparam": true,
+  "minimum": 9.0,
+  "maximum": 15.0,
+  "default": 14.0,
+  "category": "DC-DC Converter",
+  "i": 74
+ },
+ "BMS_Timeout": {
+  "unit": "sec",
+  "id": 91,
+  "value": 10.0,
+  "isparam": true,
+  "minimum": 1.0,
+  "maximum": 120.0,
+  "default": 10.0,
+  "category": "Battery Management",
+  "i": 75
+ },
+ "BMS_VminLimit": {
+  "unit": "V",
+  "id": 92,
+  "value": 3.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 10.0,
+  "default": 3.0,
+  "category": "Battery Management",
+  "i": 76
+ },
+ "BMS_VmaxLimit": {
+  "unit": "V",
+  "id": 93,
+  "value": 4.2,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 10.0,
+  "default": 4.2,
+  "category": "Battery Management",
+  "i": 77
+ },
+ "BMS_TminLimit": {
+  "unit": "°C",
+  "id": 94,
+  "value": 5.0,
+  "isparam": true,
+  "minimum": -100.0,
+  "maximum": 100.0,
+  "default": 5.0,
+  "category": "Battery Management",
+  "i": 78
+ },
+ "BMS_TmaxLimit": {
+  "unit": "°C",
+  "id": 95,
+  "value": 50.0,
+  "isparam": true,
+  "minimum": -100.0,
+  "maximum": 100.0,
+  "default": 50.0,
+  "category": "Battery Management",
+  "i": 79
+ },
+ "Heater": {
+  "unit": "0=None, 1=Ampera, 2=VWCoolant, 3=VWAir, 4=OutlanderCan, 5=MGCoolant, 6=PWM",
+  "id": 57,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 6.0,
+  "default": 0.0,
+  "category": "Heater Module",
+  "i": 80
+ },
+ "Control": {
+  "unit": "0=Disable, 1=Enable, 2=Timer",
+  "id": 58,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 2.0,
+  "default": 0.0,
+  "category": "Heater Module",
+  "i": 81
+ },
+ "HeatPwr": {
+  "unit": "W",
+  "id": 59,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 6500.0,
+  "default": 0.0,
+  "category": "Heater Module",
+  "i": 82
+ },
+ "HeatPercnt": {
+  "unit": "%",
+  "id": 124,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 100.0,
+  "default": 0.0,
+  "category": "Heater Module",
+  "i": 83
+ },
+ "HeatPotDir": {
+  "unit": "0=BelowOF,1=BelowScale, 2=AboveOF, 3=AboveScale",
+  "id": 150,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 4.0,
+  "default": 0.0,
+  "category": "Heater Module",
+  "i": 84
+ },
+ "HeatPotOn": {
+  "unit": "dig",
+  "id": 151,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 4095.0,
+  "default": 0.0,
+  "category": "Heater Module",
+  "i": 85
+ },
+ "HeatPotFull": {
+  "unit": "dig",
+  "id": 152,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 4095.0,
+  "default": 0.0,
+  "category": "Heater Module",
+  "i": 86
+ },
+ "Set_Day": {
+  "unit": "0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat",
+  "id": 46,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 6.0,
+  "default": 0.0,
+  "category": "RTC Module",
+  "i": 87
+ },
+ "Set_Hour": {
+  "unit": "Hours",
+  "id": 47,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 23.0,
+  "default": 0.0,
+  "category": "RTC Module",
+  "i": 88
+ },
+ "Set_Min": {
+  "unit": "Mins",
+  "id": 48,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 59.0,
+  "default": 0.0,
+  "category": "RTC Module",
+  "i": 89
+ },
+ "Set_Sec": {
+  "unit": "Secs",
+  "id": 49,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 59.0,
+  "default": 0.0,
+  "category": "RTC Module",
+  "i": 90
+ },
+ "Chg_Hrs": {
+  "unit": "Hours",
+  "id": 50,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 23.0,
+  "default": 0.0,
+  "category": "RTC Module",
+  "i": 91
+ },
+ "Chg_Min": {
+  "unit": "Mins",
+  "id": 51,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 59.0,
+  "default": 0.0,
+  "category": "RTC Module",
+  "i": 92
+ },
+ "Chg_Dur": {
+  "unit": "Mins",
+  "id": 52,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 600.0,
+  "default": 0.0,
+  "category": "RTC Module",
+  "i": 93
+ },
+ "Pre_Hrs": {
+  "unit": "Hours",
+  "id": 53,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 59.0,
+  "default": 0.0,
+  "category": "RTC Module",
+  "i": 94
+ },
+ "Pre_Min": {
+  "unit": "Mins",
+  "id": 54,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 59.0,
+  "default": 0.0,
+  "category": "RTC Module",
+  "i": 95
+ },
+ "Pre_Dur": {
+  "unit": "Mins",
+  "id": 55,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 60.0,
+  "default": 0.0,
+  "category": "RTC Module",
+  "i": 96
+ },
+ "PumpPWM": {
+  "unit": "0=GS450hOil, 1=TachoOut, 2=SpeedoOut",
+  "id": 135,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 2.0,
+  "default": 0.0,
+  "category": "General Purpose I/O",
+  "i": 97
+ },
+ "Out1Func": {
+  "unit": "0=NoneOut, 1=ChaDeMoAlw, 2=OBCEnable, 3=HeaterEnable, 4=RunIndication,5=WarnIndication, 6=CoolantPump, 7=NegContactor, 8=BrakeLight, 9=ReverseLight, 10=BrakeVacPump, 11=CoolingFan, 12=HvActive, 13=ShiftLockNO, 14=PreHeatOut, 15=PwmTim3, 16=CpSpoof, 17=GS450pump, 18=PwmTempGauge, 19=PwmSocGauge",
+  "id": 80,
+  "value": 6.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 14.0,
+  "default": 6.0,
+  "category": "General Purpose I/O",
+  "i": 98
+ },
+ "Out2Func": {
+  "unit": "0=NoneOut, 1=ChaDeMoAlw, 2=OBCEnable, 3=HeaterEnable, 4=RunIndication,5=WarnIndication, 6=CoolantPump, 7=NegContactor, 8=BrakeLight, 9=ReverseLight, 10=BrakeVacPump, 11=CoolingFan, 12=HvActive, 13=ShiftLockNO, 14=PreHeatOut, 15=PwmTim3, 16=CpSpoof, 17=GS450pump, 18=PwmTempGauge, 19=PwmSocGauge",
+  "id": 81,
+  "value": 7.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 14.0,
+  "default": 7.0,
+  "category": "General Purpose I/O",
+  "i": 99
+ },
+ "Out3Func": {
+  "unit": "0=NoneOut, 1=ChaDeMoAlw, 2=OBCEnable, 3=HeaterEnable, 4=RunIndication,5=WarnIndication, 6=CoolantPump, 7=NegContactor, 8=BrakeLight, 9=ReverseLight, 10=BrakeVacPump, 11=CoolingFan, 12=HvActive, 13=ShiftLockNO, 14=PreHeatOut, 15=PwmTim3, 16=CpSpoof, 17=GS450pump, 18=PwmTempGauge, 19=PwmSocGauge",
+  "id": 82,
+  "value": 3.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 14.0,
+  "default": 3.0,
+  "category": "General Purpose I/O",
+  "i": 100
+ },
+ "SL1Func": {
+  "unit": "0=NoneOut, 1=ChaDeMoAlw, 2=OBCEnable, 3=HeaterEnable, 4=RunIndication,5=WarnIndication, 6=CoolantPump, 7=NegContactor, 8=BrakeLight, 9=ReverseLight, 10=BrakeVacPump, 11=CoolingFan, 12=HvActive, 13=ShiftLockNO, 14=PreHeatOut, 15=PwmTim3, 16=CpSpoof, 17=GS450pump, 18=PwmTempGauge, 19=PwmSocGauge",
+  "id": 83,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 14.0,
+  "default": 0.0,
+  "category": "General Purpose I/O",
+  "i": 101
+ },
+ "SL2Func": {
+  "unit": "0=NoneOut, 1=ChaDeMoAlw, 2=OBCEnable, 3=HeaterEnable, 4=RunIndication,5=WarnIndication, 6=CoolantPump, 7=NegContactor, 8=BrakeLight, 9=ReverseLight, 10=BrakeVacPump, 11=CoolingFan, 12=HvActive, 13=ShiftLockNO, 14=PreHeatOut, 15=PwmTim3, 16=CpSpoof, 17=GS450pump, 18=PwmTempGauge, 19=PwmSocGauge",
+  "id": 84,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 14.0,
+  "default": 0.0,
+  "category": "General Purpose I/O",
+  "i": 102
+ },
+ "PWM1Func": {
+  "unit": "0=NoneOut, 1=ChaDeMoAlw, 2=OBCEnable, 3=HeaterEnable, 4=RunIndication,5=WarnIndication, 6=CoolantPump, 7=NegContactor, 8=BrakeLight, 9=ReverseLight, 10=BrakeVacPump, 11=CoolingFan, 12=HvActive, 13=ShiftLockNO, 14=PreHeatOut, 15=PwmTim3, 16=CpSpoof, 17=GS450pump, 18=PwmTempGauge, 19=PwmSocGauge",
+  "id": 85,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 19.0,
+  "default": 0.0,
+  "category": "General Purpose I/O",
+  "i": 103
+ },
+ "PWM2Func": {
+  "unit": "0=NoneOut, 1=ChaDeMoAlw, 2=OBCEnable, 3=HeaterEnable, 4=RunIndication,5=WarnIndication, 6=CoolantPump, 7=NegContactor, 8=BrakeLight, 9=ReverseLight, 10=BrakeVacPump, 11=CoolingFan, 12=HvActive, 13=ShiftLockNO, 14=PreHeatOut, 15=PwmTim3, 16=CpSpoof, 17=GS450pump, 18=PwmTempGauge, 19=PwmSocGauge",
+  "id": 86,
+  "value": 4.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 19.0,
+  "default": 4.0,
+  "category": "General Purpose I/O",
+  "i": 104
+ },
+ "PWM3Func": {
+  "unit": "0=NoneOut, 1=ChaDeMoAlw, 2=OBCEnable, 3=HeaterEnable, 4=RunIndication,5=WarnIndication, 6=CoolantPump, 7=NegContactor, 8=BrakeLight, 9=ReverseLight, 10=BrakeVacPump, 11=CoolingFan, 12=HvActive, 13=ShiftLockNO, 14=PreHeatOut, 15=PwmTim3, 16=CpSpoof, 17=GS450pump, 18=PwmTempGauge, 19=PwmSocGauge",
+  "id": 87,
+  "value": 2.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 19.0,
+  "default": 2.0,
+  "category": "General Purpose I/O",
+  "i": 105
+ },
+ "GP12VInFunc": {
+  "unit": "0=NoneIn, 1=HeatReq, 2=HVRequest, 3=DCFCRequest, 4=Switch_NoRegen,5=HVIL",
+  "id": 98,
+  "value": 12.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 5.0,
+  "default": 12.0,
+  "category": "General Purpose I/O",
+  "i": 106
+ },
+ "HVReqFunc": {
+  "unit": "0=NoneIn, 1=HeatReq, 2=HVRequest, 3=DCFCRequest, 4=Switch_NoRegen,5=HVIL",
+  "id": 99,
+  "value": 2.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 5.0,
+  "default": 2.0,
+  "category": "General Purpose I/O",
+  "i": 107
+ },
+ "PB1InFunc": {
+  "unit": "0=NoneIn, 1=HeatReq, 2=HVRequest, 3=DCFCRequest, 4=Switch_NoRegen,5=HVIL",
+  "id": 140,
+  "value": 2.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 5.0,
+  "default": 2.0,
+  "category": "General Purpose I/O",
+  "i": 108
+ },
+ "PB2InFunc": {
+  "unit": "0=NoneIn, 1=HeatReq, 2=HVRequest, 3=DCFCRequest, 4=Switch_NoRegen,5=HVIL",
+  "id": 141,
+  "value": 2.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 5.0,
+  "default": 2.0,
+  "category": "General Purpose I/O",
+  "i": 109
+ },
+ "PB3InFunc": {
+  "unit": "0=NoneIn, 1=HeatReq, 2=HVRequest, 3=DCFCRequest, 4=Switch_NoRegen,5=HVIL",
+  "id": 142,
+  "value": 2.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 5.0,
+  "default": 2.0,
+  "category": "General Purpose I/O",
+  "i": 110
+ },
+ "GPA1Func": {
+  "unit": "0=None, 1=ProxPilot, 2=BrakeVacSensor, 3=HeaterPot",
+  "id": 110,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 3.0,
+  "default": 0.0,
+  "category": "General Purpose I/O",
+  "i": 111
+ },
+ "GPA2Func": {
+  "unit": "0=None, 1=ProxPilot, 2=BrakeVacSensor, 3=HeaterPot",
+  "id": 111,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 3.0,
+  "default": 0.0,
+  "category": "General Purpose I/O",
+  "i": 112
+ },
+ "ppthresh": {
+  "unit": "dig",
+  "id": 114,
+  "value": 2500.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 4095.0,
+  "default": 2500.0,
+  "category": "General Purpose I/O",
+  "i": 113
+ },
+ "BrkVacThresh": {
+  "unit": "dig",
+  "id": 115,
+  "value": 2500.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 4095.0,
+  "default": 2500.0,
+  "category": "General Purpose I/O",
+  "i": 114
+ },
+ "BrkVacHyst": {
+  "unit": "dig",
+  "id": 116,
+  "value": 2500.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 4095.0,
+  "default": 2500.0,
+  "category": "General Purpose I/O",
+  "i": 115
+ },
+ "DigiPot1Step": {
+  "unit": "dig",
+  "id": 117,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 255.0,
+  "default": 0.0,
+  "category": "General Purpose I/O",
+  "i": 116
+ },
+ "DigiPot2Step": {
+  "unit": "dig",
+  "id": 118,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 255.0,
+  "default": 0.0,
+  "category": "General Purpose I/O",
+  "i": 117
+ },
+ "FanTemp": {
+  "unit": "°C",
+  "id": 134,
+  "value": 40.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 100.0,
+  "default": 40.0,
+  "category": "General Purpose I/O",
+  "i": 118
+ },
+ "TachoPPR": {
+  "unit": "PPR",
+  "id": 136,
+  "value": 2.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 100.0,
+  "default": 2.0,
+  "category": "General Purpose I/O",
+  "i": 119
+ },
+ "uauxGain": {
+  "unit": "",
+  "id": 157,
+  "value": 210.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 500.0,
+  "default": 210.0,
+  "category": "12V Battery",
+  "i": 120
+ },
+ "minVolts": {
+  "unit": "V",
+  "id": 158,
+  "value": 12.0,
+  "isparam": true,
+  "minimum": 11.0,
+  "maximum": 13.0,
+  "default": 12.0,
+  "category": "12V Battery",
+  "i": 121
+ },
+ "allowWakeup": {
+  "unit": "0=Off, 1=On, 2=na",
+  "id": 159,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 1.0,
+  "default": 0.0,
+  "category": "12V Battery",
+  "i": 122
+ },
+ "wakeupMin": {
+  "unit": "Mins",
+  "id": 160,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 20.0,
+  "default": 0.0,
+  "category": "12V Battery",
+  "i": 123
+ },
+ "IsaInit": {
+  "unit": "0=Off, 1=On, 2=na",
+  "id": 75,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 0.0,
+  "maximum": 1.0,
+  "default": 0.0,
+  "category": "ISA Shunt Control",
+  "i": 124
+ },
+ "Tim3_Presc": {
+  "unit": "",
+  "id": 100,
+  "value": 719.0,
+  "isparam": true,
+  "minimum": 1.0,
+  "maximum": 72000.0,
+  "default": 719.0,
+  "category": "PWM Control",
+  "i": 125
+ },
+ "Tim3_Period": {
+  "unit": "",
+  "id": 101,
+  "value": 7200.0,
+  "isparam": true,
+  "minimum": 1.0,
+  "maximum": 100000.0,
+  "default": 7200.0,
+  "category": "PWM Control",
+  "i": 126
+ },
+ "Tim3_1_OC": {
+  "unit": "",
+  "id": 102,
+  "value": 3600.0,
+  "isparam": true,
+  "minimum": 1.0,
+  "maximum": 100000.0,
+  "default": 3600.0,
+  "category": "PWM Control",
+  "i": 127
+ },
+ "Tim3_2_OC": {
+  "unit": "",
+  "id": 103,
+  "value": 3600.0,
+  "isparam": true,
+  "minimum": 1.0,
+  "maximum": 100000.0,
+  "default": 3600.0,
+  "category": "PWM Control",
+  "i": 128
+ },
+ "Tim3_3_OC": {
+  "unit": "",
+  "id": 104,
+  "value": 3600.0,
+  "isparam": true,
+  "minimum": 1.0,
+  "maximum": 100000.0,
+  "default": 3600.0,
+  "category": "PWM Control",
+  "i": 129
+ },
+ "CP_PWM": {
+  "unit": "",
+  "id": 132,
+  "value": 10.0,
+  "isparam": true,
+  "minimum": 1.0,
+  "maximum": 100.0,
+  "default": 10.0,
+  "category": "PWM Control",
+  "i": 130
+ },
+ "DC_MaxTemp": {
+  "unit": "",
+  "id": 143,
+  "value": 10.0,
+  "isparam": true,
+  "minimum": 1.0,
+  "maximum": 100.0,
+  "default": 10.0,
+  "category": "PWM Control",
+  "i": 131
+ },
+ "DC_MinTemp": {
+  "unit": "",
+  "id": 144,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 1.0,
+  "maximum": 100.0,
+  "default": 0.0,
+  "category": "PWM Control",
+  "i": 132
+ },
+ "DC_MaxSOC": {
+  "unit": "",
+  "id": 145,
+  "value": 10.0,
+  "isparam": true,
+  "minimum": 1.0,
+  "maximum": 100.0,
+  "default": 10.0,
+  "category": "PWM Control",
+  "i": 133
+ },
+ "DC_MinSOC": {
+  "unit": "",
+  "id": 146,
+  "value": 0.0,
+  "isparam": true,
+  "minimum": 1.0,
+  "maximum": 100.0,
+  "default": 0.0,
+  "category": "PWM Control",
+  "i": 134
+ },
+ "version": {
+  "unit": "VERSTR",
+  "id": 2000,
+  "value": 4.0,
+  "isparam": false
+ },
+ "opmode": {
+  "unit": "0=Off, 1=Run, 2=Precharge, 3=PchFail, 4=Charge, 5=Preheat, 6=12VMaintain",
+  "id": 2002,
+  "value": 0.0,
+  "isparam": false
+ },
+ "chgtyp": {
+  "unit": "0=Off, 1=AC, 2=DCFC",
+  "id": 2003,
+  "value": 0.0,
+  "isparam": false
+ },
+ "lasterr": {
+  "unit": "errorListString",
+  "id": 2004,
+  "value": 0.0,
+  "isparam": false
+ },
+ "status": {
+  "unit": "0=None, 1=UdcLow, 2=UdcHigh, 4=UdcBelowUdcSw, 8=UdcLim, 16=EmcyStop, 32=MProt, 64=PotPressed, 128=TmpHs, 256=WaitStart",
+  "id": 2005,
+  "value": 0.0,
+  "isparam": false
+ },
+ "CanAct": {
+  "unit": "0=Off, 1=On, 2=na",
+  "id": 2107,
+  "value": 0.0,
+  "isparam": false
+ },
+ "TorqDerate": {
+  "unit": "0=None, 1=UDClimLow, 2=UDClimHigh, 4=IDClimLow, 8=IDClimHigh, 16=TempLim",
+  "id": 2102,
+  "value": 0.0,
+  "isparam": false
+ },
+ "udc": {
+  "unit": "V",
+  "id": 2006,
+  "value": 352.4,
+  "isparam": false
+ },
+ "udc2": {
+  "unit": "V",
+  "id": 2007,
+  "value": 352.1,
+  "isparam": false
+ },
+ "udc3": {
+  "unit": "V",
+  "id": 2008,
+  "value": 0.0,
+  "isparam": false
+ },
+ "deltaV": {
+  "unit": "V",
+  "id": 2009,
+  "value": 0.0,
+  "isparam": false
+ },
+ "INVudc": {
+  "unit": "V",
+  "id": 2010,
+  "value": 0.0,
+  "isparam": false
+ },
+ "power": {
+  "unit": "kW",
+  "id": 2011,
+  "value": 0.0,
+  "isparam": false
+ },
+ "idc": {
+  "unit": "A",
+  "id": 2012,
+  "value": -0.4,
+  "isparam": false
+ },
+ "KWh": {
+  "unit": "kwh",
+  "id": 2013,
+  "value": 0.0,
+  "isparam": false
+ },
+ "AMPh": {
+  "unit": "Ah",
+  "id": 2014,
+  "value": 0.0,
+  "isparam": false
+ },
+ "SOC": {
+  "unit": "%",
+  "id": 2015,
+  "value": 78.0,
+  "isparam": false
+ },
+ "BMS_Vmin": {
+  "unit": "V",
+  "id": 2084,
+  "value": 3.912,
+  "isparam": false
+ },
+ "BMS_Vmax": {
+  "unit": "V",
+  "id": 2085,
+  "value": 3.934,
+  "isparam": false
+ },
+ "BMS_Tavg": {
+  "unit": "°C",
+  "id": 2103,
+  "value": 0.0,
+  "isparam": false
+ },
+ "BMS_Tmin": {
+  "unit": "°C",
+  "id": 2086,
+  "value": 14.0,
+  "isparam": false
+ },
+ "BMS_Tmax": {
+  "unit": "°C",
+  "id": 2087,
+  "value": 16.0,
+  "isparam": false
+ },
+ "BMS_ChargeLim": {
+  "unit": "A",
+  "id": 2088,
+  "value": 0.0,
+  "isparam": false
+ },
+ "BMS_MaxInput": {
+  "unit": "kW",
+  "id": 2105,
+  "value": 0.0,
+  "isparam": false
+ },
+ "BMS_MaxOutput": {
+  "unit": "kW",
+  "id": 2106,
+  "value": 0.0,
+  "isparam": false
+ },
+ "BMS_MaxCharge": {
+  "unit": "W",
+  "id": 2101,
+  "value": 0.0,
+  "isparam": false
+ },
+ "BMS_Isolation": {
+  "unit": "Ohm",
+  "id": 2104,
+  "value": 0.0,
+  "isparam": false
+ },
+ "BMS_IsoMeas": {
+  "unit": "mV",
+  "id": 2099,
+  "value": 0.0,
+  "isparam": false
+ },
+ "speed": {
+  "unit": "rpm",
+  "id": 2016,
+  "value": 0.0,
+  "isparam": false
+ },
+ "Veh_Speed": {
+  "unit": "kph",
+  "id": 2017,
+  "value": 0.0,
+  "isparam": false
+ },
+ "torque": {
+  "unit": "dig",
+  "id": 2018,
+  "value": 0.0,
+  "isparam": false
+ },
+ "pot": {
+  "unit": "dig",
+  "id": 2019,
+  "value": 0.0,
+  "isparam": false
+ },
+ "pot2": {
+  "unit": "dig",
+  "id": 2020,
+  "value": 0.0,
+  "isparam": false
+ },
+ "potbrake": {
+  "unit": "dig",
+  "id": 2021,
+  "value": 0.0,
+  "isparam": false
+ },
+ "brakepressure": {
+  "unit": "dig",
+  "id": 2022,
+  "value": 0.0,
+  "isparam": false
+ },
+ "potnom": {
+  "unit": "%",
+  "id": 2023,
+  "value": 0.0,
+  "isparam": false
+ },
+ "dir": {
+  "unit": "-1=Reverse, 0=Neutral, 1=Drive, 2=Park",
+  "id": 2024,
+  "value": 0.0,
+  "isparam": false
+ },
+ "tmphs": {
+  "unit": "°C",
+  "id": 2028,
+  "value": 21.0,
+  "isparam": false
+ },
+ "tmpm": {
+  "unit": "°C",
+  "id": 2029,
+  "value": 19.0,
+  "isparam": false
+ },
+ "tmpaux": {
+  "unit": "°C",
+  "id": 2030,
+  "value": 0.0,
+  "isparam": false
+ },
+ "uaux": {
+  "unit": "V",
+  "id": 2031,
+  "value": 13.1,
+  "isparam": false
+ },
+ "canio": {
+  "unit": "1=Cruise, 2=Start, 4=Brake, 8=Fwd, 16=Rev, 32=Bms",
+  "id": 2032,
+  "value": 0.0,
+  "isparam": false
+ },
+ "FrontRearBal": {
+  "unit": "%",
+  "id": 2082,
+  "value": 0.0,
+  "isparam": false
+ },
+ "cruisespeed": {
+  "unit": "rpm",
+  "id": 2033,
+  "value": 0.0,
+  "isparam": false
+ },
+ "cruisestt": {
+  "unit": "0=None, 1=On, 2=Disable, 4=Set, 8=Resume",
+  "id": 2034,
+  "value": 0.0,
+  "isparam": false
+ },
+ "din_HVreq": {
+  "unit": "0=Off, 1=On, 2=na",
+  "id": 2035,
+  "value": 0.0,
+  "isparam": false
+ },
+ "din_start": {
+  "unit": "0=Off, 1=On, 2=na",
+  "id": 2036,
+  "value": 0.0,
+  "isparam": false
+ },
+ "din_brake": {
+  "unit": "0=Off, 1=On, 2=na",
+  "id": 2037,
+  "value": 0.0,
+  "isparam": false
+ },
+ "din_forward": {
+  "unit": "0=Off, 1=On, 2=na",
+  "id": 2038,
+  "value": 0.0,
+  "isparam": false
+ },
+ "din_reverse": {
+  "unit": "0=Off, 1=On, 2=na",
+  "id": 2039,
+  "value": 0.0,
+  "isparam": false
+ },
+ "din_bms": {
+  "unit": "0=Off, 1=On, 2=na",
+  "id": 2040,
+  "value": 0.0,
+  "isparam": false
+ },
+ "din_12Vgp": {
+  "unit": "0=Off, 1=On, 2=na",
+  "id": 2071,
+  "value": 0.0,
+  "isparam": false
+ },
+ "ShiftLock": {
+  "unit": "0=Off, 1=On, 2=na",
+  "id": 2108,
+  "value": 0.0,
+  "isparam": false
+ },
+ "handbrk": {
+  "unit": "0=Off, 1=On, 2=na",
+  "id": 2041,
+  "value": 0.0,
+  "isparam": false
+ },
+ "Gear1": {
+  "unit": "0=Off, 1=On, 2=na",
+  "id": 2042,
+  "value": 0.0,
+  "isparam": false
+ },
+ "Gear2": {
+  "unit": "0=Off, 1=On, 2=na",
+  "id": 2043,
+  "value": 0.0,
+  "isparam": false
+ },
+ "Gear3": {
+  "unit": "0=Off, 1=On, 2=na",
+  "id": 2044,
+  "value": 0.0,
+  "isparam": false
+ },
+ "T15Stat": {
+  "unit": "0=Off, 1=On, 2=na",
+  "id": 2045,
+  "value": 0.0,
+  "isparam": false
+ },
+ "InvStat": {
+  "unit": "0=Off, 1=On, 2=na",
+  "id": 2046,
+  "value": 0.0,
+  "isparam": false
+ },
+ "GearFB": {
+  "unit": "0=LOW, 1=HIGH, 2=AUTO, 3=HIGHFWDLOWREV",
+  "id": 2047,
+  "value": 0.0,
+  "isparam": false
+ },
+ "CableLim": {
+  "unit": "A",
+  "id": 2048,
+  "value": 0.0,
+  "isparam": false
+ },
+ "PilotLim": {
+  "unit": "A",
+  "id": 2049,
+  "value": 0.0,
+  "isparam": false
+ },
+ "PlugDet": {
+  "unit": "0=Off, 1=On, 2=na",
+  "id": 2050,
+  "value": 0.0,
+  "isparam": false
+ },
+ "PilotTyp": {
+  "unit": "0=Absent, 1=ACStd, 2=ACchg, 3=Error, 4=CCS_Not_Rdy, 5=CCS_Rdy, 6=Static",
+  "id": 2051,
+  "value": 0.0,
+  "isparam": false
+ },
+ "CCS_I_Avail": {
+  "unit": "A",
+  "id": 2052,
+  "value": 0.0,
+  "isparam": false
+ },
+ "CCS_V_Avail": {
+  "unit": "V",
+  "id": 2053,
+  "value": 0.0,
+  "isparam": false
+ },
+ "CCS_I": {
+  "unit": "A",
+  "id": 2054,
+  "value": 0.0,
+  "isparam": false
+ },
+ "CCS_Ireq": {
+  "unit": "A",
+  "id": 2068,
+  "value": 0.0,
+  "isparam": false
+ },
+ "CCS_V": {
+  "unit": "V",
+  "id": 2055,
+  "value": 0.0,
+  "isparam": false
+ },
+ "CCS_V_Min": {
+  "unit": "V",
+  "id": 2056,
+  "value": 0.0,
+  "isparam": false
+ },
+ "CCS_V_Con": {
+  "unit": "V",
+  "id": 2057,
+  "value": 0.0,
+  "isparam": false
+ },
+ "hvChg": {
+  "unit": "0=Off, 1=On, 2=na",
+  "id": 2058,
+  "value": 0.0,
+  "isparam": false
+ },
+ "CCS_COND": {
+  "unit": "0=NotRdy, 1=ready, 2=SWoff, 3=interruption, 4=Prech, 5=insulmon, 6=estop, 7=malfunction, 15=invalid",
+  "id": 2059,
+  "value": 0.0,
+  "isparam": false
+ },
+ "CCS_State": {
+  "unit": "s",
+  "id": 2060,
+  "value": 0.0,
+  "isparam": false
+ },
+ "CP_DOOR": {
+  "unit": "0=CLOSED, 1=OPEN, 2=ERROR, 3=INVALID",
+  "id": 2061,
+  "value": 0.0,
+  "isparam": false
+ },
+ "CCS_Contactor": {
+  "unit": "0=Off, 1=On, 2=na",
+  "id": 2062,
+  "value": 0.0,
+  "isparam": false
+ },
+ "Day": {
+  "unit": "0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat",
+  "id": 2064,
+  "value": 0.0,
+  "isparam": false
+ },
+ "Hour": {
+  "unit": "H",
+  "id": 2065,
+  "value": 0.0,
+  "isparam": false
+ },
+ "Min": {
+  "unit": "M",
+  "id": 2066,
+  "value": 0.0,
+  "isparam": false
+ },
+ "Sec": {
+  "unit": "S",
+  "id": 2067,
+  "value": 0.0,
+  "isparam": false
+ },
+ "ChgT": {
+  "unit": "M",
+  "id": 2090,
+  "value": 0.0,
+  "isparam": false
+ },
+ "U12V": {
+  "unit": "V",
+  "id": 2070,
+  "value": 0.0,
+  "isparam": false
+ },
+ "I12V": {
+  "unit": "A",
+  "id": 2083,
+  "value": 0.0,
+  "isparam": false
+ },
+ "ChgTemp": {
+  "unit": "°C",
+  "id": 2078,
+  "value": 0.0,
+  "isparam": false
+ },
+ "AC_Volts": {
+  "unit": "V",
+  "id": 2079,
+  "value": 0.0,
+  "isparam": false
+ },
+ "AC_Amps": {
+  "unit": "A",
+  "id": 2089,
+  "value": 0.0,
+  "isparam": false
+ },
+ "canctr": {
+  "unit": "dig",
+  "id": 2091,
+  "value": 0.0,
+  "isparam": false
+ },
+ "cpuload": {
+  "unit": "%",
+  "id": 2063,
+  "value": 0.0,
+  "isparam": false
+ },
+ "PPVal": {
+  "unit": "dig",
+  "id": 2094,
+  "value": 0.0,
+  "isparam": false
+ },
+ "BrkVacVal": {
+  "unit": "dig",
+  "id": 2095,
+  "value": 0.0,
+  "isparam": false
+ },
+ "HtPotVal": {
+  "unit": "dig",
+  "id": 2110,
+  "value": 0.0,
+  "isparam": false
+ },
+ "HeatReq": {
+  "unit": "0=Off, 1=On, 2=na",
+  "id": 2069,
+  "value": 0.0,
+  "isparam": false
+ },
+ "tmpheater": {
+  "unit": "°C",
+  "id": 2096,
+  "value": 18.0,
+  "isparam": false
+ },
+ "udcheater": {
+  "unit": "V",
+  "id": 2097,
+  "value": 0.0,
+  "isparam": false
+ },
+ "powerheater": {
+  "unit": "W",
+  "id": 2098,
+  "value": 0.0,
+  "isparam": false
+ },
+ "VehLockSt": {
+  "unit": "0=Off, 1=On, 2=na",
+  "id": 2100,
+  "value": 0.0,
+  "isparam": false
+ },
+ "uptime": {
+  "unit": "sec",
+  "id": 2113,
+  "value": 0.0,
+  "isparam": false
+ },
+ "MG1Torque": {
+  "unit": "",
+  "id": 2114,
+  "value": 0.0,
+  "isparam": false
+ },
+ "MG2Torque": {
+  "unit": "",
+  "id": 2115,
+  "value": 0.0,
+  "isparam": false
+ },
+ "MG1Raw": {
+  "unit": "",
+  "id": 2116,
+  "value": 0.0,
+  "isparam": false
+ },
+ "MG2Raw": {
+  "unit": "",
+  "id": 2117,
+  "value": 0.0,
+  "isparam": false
+ },
+ "MG1Raw2": {
+  "unit": "",
+  "id": 2118,
+  "value": 0.0,
+  "isparam": false
+ },
+ "DMA_RxComplete": {
+  "unit": "0=Off, 1=On, 2=na",
+  "id": 2119,
+  "value": 0.0,
+  "isparam": false
+ },
+ "DMA_TxComplete": {
+  "unit": "0=Off, 1=On, 2=na",
+  "id": 2120,
+  "value": 0.0,
+  "isparam": false
+ },
+ "DMA_RxTimeout": {
+  "unit": "",
+  "id": 2121,
+  "value": 0.0,
+  "isparam": false
+ },
+ "DMA_ConsecFail": {
+  "unit": "",
+  "id": 2122,
+  "value": 0.0,
+  "isparam": false
+ },
+ "HTM_State": {
+  "unit": "",
+  "id": 2123,
+  "value": 0.0,
+  "isparam": false
+ },
+ "maintainWakeups": {
+  "unit": "",
+  "id": 2124,
+  "value": 0.0,
+  "isparam": false
+ },
+ "minsUntilAllowedAgain": {
+  "unit": "Mins",
+  "id": 2125,
+  "value": 0.0,
+  "isparam": false
+ },
+ "serial": {
+  "unit": "",
+  "value": "5A1B2C3D",
+  "isparam": false
+ }
+}

@@ -1,0 +1,15 @@
+config BR2_PACKAGE_AASDK
+	bool "aasdk (Android Auto protocol library)"
+	depends on BR2_INSTALL_LIBSTDCPP
+	depends on BR2_TOOLCHAIN_HAS_THREADS
+	select BR2_PACKAGE_BOOST
+	select BR2_PACKAGE_BOOST_LOG
+	select BR2_PACKAGE_BOOST_SYSTEM
+	select BR2_PACKAGE_PROTOBUF
+	select BR2_PACKAGE_LIBUSB
+	select BR2_PACKAGE_OPENSSL
+	help
+	  The opencardev fork of aasdk (GPLv3): Android Auto transport,
+	  TLS and channel handling. Built without its embedded head-unit
+	  credential: the TLS certificate and key are read at run time from
+	  a PEM file ($AASDK_CREDENTIAL, default /mnt/sd/aa/head_unit.pem).

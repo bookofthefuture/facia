@@ -1,0 +1,19 @@
+--- a/arch/arm/kernel/calls.S
++++ b/arch/arm/kernel/calls.S
+@@ -406,8 +406,14 @@
+ 		CALL(sys_pkey_mprotect)
+ /* 395 */	CALL(sys_pkey_alloc)
+ 		CALL(sys_pkey_free)
+-		CALL(sys_pidfd_send_signal)
+-		CALL(sys_pidfd_open)
++/*
++ * gt-display: the SDK appended pidfd_send_signal/pidfd_open here, at 397/398, but their numbers
++ * are 424/434 (see uapi unistd.h). 397 is statx: new glibc calls it, got EINVAL from
++ * pidfd_send_signal and failed to load any shared library. Not implemented instead, so
++ * glibc falls back.
++ */
++/* 397 */	CALL(sys_ni_syscall)
++		CALL(sys_ni_syscall)
+ #ifndef syscalls_counted
+ .equ syscalls_padding, ((NR_syscalls + 3) & ~3) - NR_syscalls
+ #define syscalls_counted

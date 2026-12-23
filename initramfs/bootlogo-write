@@ -1,0 +1,44 @@
+#!/bin/sh
+# bootlogo-write [FILE.jpg]: replace the logo U-Boot shows at power-on (SPI NOR bootlogo
+# partition: 128 KB at 0xFE0000, a 1024x600 baseline JPEG; stock's is 116 KB).
+# Safety: writes only that partition, only if it currently holds a JPEG, only a JPEG of at most
+# 128 KB. The first run saves the current contents to /mnt/sd/bootlogo-backup.bin.
+# Undo: bootlogo-write /mnt/sd/bootlogo-backup.bin
+PATH=/sbin:/usr/sbin:/bin:/usr/bin
+F=${1:-/mnt/sd/brand/bootlogo.jpg}	# default: the brand pack's (docs/branding.md)
+OFF=$((0xFE0000)); SIZE=$((0x20000))
+[ -f "$F" ] || { echo "usage: bootlogo-write FILE.jpg"; exit 1; }
+n=$(wc -c < "$F")
+[ "$n" -le $SIZE ] || { echo "bootlogo-write: $F is $n bytes, more than 128 KB"; exit 1; }
+[ "$(head -c 3 "$F" | hexdump -e '3/1 "%02x"')" = ffd8ff ] || { echo "bootlogo-write: $F is not a JPEG"; exit 1; }
+
+# The partition: named "bootlogo" in /proc/mtd, or the whole 16 MB chip as one device.
+dev=; seek=0
+m=$(grep '"bootlogo"' /proc/mtd | cut -d: -f1)
+if [ -n "$m" ]; then
+	[ "$(grep "^$m:" /proc/mtd | awk '{print $2}')" = 00020000 ] || { echo "bootlogo-write: $m is not 128 KB"; exit 1; }
+	dev=/dev/$m
+else
+	m=$(awk '$2 == "01000000" {print $1}' /proc/mtd | head -1 | tr -d :)
+	[ -n "$m" ] || { echo "bootlogo-write: no bootlogo partition and no 16 MB flash in /proc/mtd:"; cat /proc/mtd; exit 1; }
+	dev=/dev/$m; seek=$OFF
+fi
+blk=/dev/mtdblock${dev#/dev/mtd}
+cur=/tmp/bootlogo-cur.bin
+dd if=$blk of=$cur bs=4096 skip=$((seek / 4096)) count=$((SIZE / 4096)) 2>/dev/null
+[ "$(wc -c < $cur)" -eq $SIZE ] || { echo "bootlogo-write: couldn't read the partition"; exit 1; }
+[ "$(head -c 3 $cur | hexdump -e '3/1 "%02x"')" = ffd8ff ] || { echo "bootlogo-write: the partition doesn't hold a JPEG now: refusing"; exit 1; }
+[ -f /mnt/sd/bootlogo-backup.bin ] || { cp $cur /mnt/sd/bootlogo-backup.bin && sync && echo "saved the current logo to /mnt/sd/bootlogo-backup.bin"; }
+
+# Pad to the partition size (0xff, erased flash) and write through mtdblock (it erases).
+img=/tmp/bootlogo-new.bin
+{ cat "$F"; dd if=/dev/zero bs=1 count=$((SIZE - n)) 2>/dev/null | tr '\000' '\377'; } > $img
+if [ $seek = 0 ] && [ -n "$(grep '"bootlogo"' /proc/mtd)" ]; then
+	flashcp $img $dev || { echo "bootlogo-write: flashcp failed"; exit 1; }
+else
+	dd if=$img of=$blk bs=4096 seek=$((seek / 4096)) conv=notrunc,fsync 2>/dev/null || { echo "bootlogo-write: write failed"; exit 1; }
+fi
+sync
+echo 3 > /proc/sys/vm/drop_caches
+dd if=$blk of=$cur bs=4096 skip=$((seek / 4096)) count=$((SIZE / 4096)) 2>/dev/null
+cmp -s $img $cur && echo "bootlogo-write: written and verified ($n bytes)" || { echo "bootlogo-write: VERIFY FAILED"; exit 1; }

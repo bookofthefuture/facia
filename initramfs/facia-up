@@ -1,0 +1,545 @@
+#!/bin/sh
+# facia-up: start wireless Android Auto's network side from the userland image on the SD card
+# (tools/build_userland.sh -> /mnt/sd/userland.squashfs), run in a chroot at /facia:
+#   D-Bus, BlueZ (pairings kept in /mnt/sd/bt/lib), facia-aawd (Bluetooth handshake),
+#   hostapd (5 GHz access point) and dnsmasq (DHCP for the phone) on wlan0, and facia-aa (the
+#   Android Auto head unit the phone then connects to on port 5288).
+#
+#   facia-up          start everything (logs in /facia/tmp/*.log)
+#   facia-up stop     stop it (and stop the watcher from restarting it)
+#   facia-up sh       shell inside the userland
+#   facia-up bt       power-cycle Bluetooth and restart BlueZ and facia-aawd
+#   facia-up aa       (re)start facia-aa
+#   facia-up cam      start the dashcam recorder (runs by itself unless /mnt/sd/no-dashcam exists)
+#   facia-up lock     keep the current dashcam footage (as after an accident)
+#   facia-up rear on  show the reversing camera now (testing); facia-up rear off: back to following CAN
+#   facia-up watch    supervise, forever (boot runs this): start everything and facia-dash, restart
+#                  facia-aa or facia-dash if they die, clear a video layer a dead facia-aa left on
+#                  screen, and power-cycle Bluetooth after each Android Auto session (the
+#                  RTL8733BS stops paging the phone after one) or after 10 minutes with no
+#                  phone. facia-up stop pauses it; facia-up starts it again.
+#
+# The access point's SSID and key are generated once and kept in /mnt/sd/aa/wifi.conf;
+# BAND=2.4 there selects 2.4 GHz (5 GHz AP beacons aren't seen by phones yet).
+#
+# facia-aa needs the Android Auto head-unit TLS credential (certificate and private key in one
+# PEM file) at /mnt/sd/aa/head_unit.pem. It is not part of any build: put it there yourself.
+export PATH=/sbin:/usr/sbin:/bin:/usr/bin:/facia/opt/facia/bin	# exported: setsid and friends look commands up in it
+G=/facia
+IMG=/mnt/sd/userland.squashfs
+IP=192.168.50.1
+PORT=5288
+
+in_gt() { chroot $G /bin/sh -c "export PATH=/usr/sbin:/usr/bin:/sbin:/bin; $*"; }
+
+OFF=/tmp/facia-up.off	# present: stopped on purpose, the watcher leaves things alone
+
+# Switch off facia-aa's video layer (left on screen if facia-aa was killed hard), unless the reversing
+# camera (facia-rear) has it: it shares layer 0 of the video channel.
+aa_layer_off() { [ -e $G/tmp/facia-rear.on ] || disp-layers off 0 >/dev/null 2>&1; }
+
+stop() {
+	for p in facia-aa facia-aawd dnsmasq hostapd bluetoothd dbus-daemon; do killall $p 2>/dev/null; done
+	sleep 1
+	aa_layer_off
+}
+
+# Branding and the car (docs/branding.md): KEY's value in FILE ("key = value" lines), else DEFAULT.
+conf() {
+	v=$(sed -n "s/^[[:space:]]*$2[[:space:]]*=[[:space:]]*//p" "$1" 2>/dev/null | tail -1 | sed 's/[[:space:]]*$//')
+	echo "${v:-$3}"
+}
+BRAND=/mnt/sd/brand/brand.conf
+CAR=/mnt/sd/car.conf
+brand_name() { conf $BRAND name Facia; }
+bt_name() { conf $BRAND bluetooth "$(brand_name)"; }
+
+# Hands-free calls: facia-hfp registers the HFP hands-free profile and facia-aawd (--hfp) asks the
+# phone for it. Touch /mnt/sd/no-hfp to fall back to the old headset profile without calls.
+start_aawd() {
+	. /mnt/sd/aa/wifi.conf
+	hfp=
+	if [ ! -f /mnt/sd/no-hfp ]; then
+		killall facia-hfp 2>/dev/null
+		in_gt "facia-hfp >> /tmp/facia-hfp.log 2>&1 &"
+		sleep 1
+		hfp=--hfp
+	fi
+	in_gt "facia-aawd --name '$(bt_name)' --ssid '$SSID' --key '$KEY' --bssid $(cat /sys/class/net/wlan0/address) --ip $IP --port $PORT $hfp > /tmp/facia-aawd.log 2>&1 &"
+}
+
+# Sound: a USB audio device (the Toslink DDC) if one is plugged in, else the SoC codec.
+alsa_dev() {
+	for c in /proc/asound/card[0-9]*; do
+		[ -e $c/usbid ] && { echo "plughw:CARD=$(cat $c/id)"; return; }
+	done
+	echo default
+}
+
+start_aa() {
+	killall facia-aa 2>/dev/null && sleep 1
+	aa_layer_off
+	rm -f $G/tmp/facia-aa.video $G/tmp/facia-aa.state	# a dead facia-aa's "shown" would block facia-dash's touch
+	mkdir -p $G/run/aa
+	grep -q " $G/run/aa " /proc/mounts || mount -o bind,ro /mnt/sd/aa $G/run/aa
+	[ -f /mnt/sd/aa/head_unit.pem ] || echo "facia-up: no /mnt/sd/aa/head_unit.pem: Android Auto sessions will fail at TLS"
+	L=$G/tmp/facia-aa.log	# the decoder library logs a lot: keep the tail of a big log
+	[ -f $L ] && [ $(wc -c < $L) -gt 2000000 ] && { tail -c 200000 $L > $L.old; mv $L.old $L; }
+	BTADDR=$(cat /sys/class/bluetooth/hci0/address 2>/dev/null | tr a-f A-F)
+	ALSA=$(alsa_dev)
+	echo "$ALSA" > /tmp/facia-aa.alsa	# the watch loop restarts facia-aa when this should change
+	STRIP=; [ -f /mnt/sd/aa-strip ] && STRIP="--strip 72"	# facia-dash's now-playing strip (Workshop > System)
+	LOC=$(sed -n 's/^[[:space:]]*aa_location[[:space:]]*=[[:space:]]*//p' /mnt/sd/car.conf 2>/dev/null | tail -1)
+	# how the phone names the car: the brand pack's make, car.conf's name and id
+	cname=$(conf $CAR name Car)
+	make=$(conf $BRAND aa_make "$(brand_name)")
+	vid=$(conf $CAR aa_vehicle_id "$(echo "$make-$cname" | tr 'A-Z ' 'a-z-')")
+	ident="--name '$(bt_name)' --make '$make' --model '$(conf $CAR aa_model "$cname")' --vehicle-id '$vid'"
+	ident="$ident --hu-make '$(conf $BRAND aa_head_unit_make Facia)' --hu-model '$(conf $BRAND aa_head_unit_model Facia)'"
+	ident="$ident --driver-side '$(conf $CAR driver_side left)'"
+	in_gt "FACIA_AA_LOCATION='${LOC:-on}' AASDK_CREDENTIAL=/run/aa/head_unit.pem facia-aa --port $PORT --bt-address '$BTADDR' --alsa '$ALSA' $STRIP $ident >> /tmp/facia-aa.log 2>&1 &"
+}
+
+# Bluetooth from cold: what recovers the controller when it stops paging the phone.
+# One restart at a time: a manual "facia-up bt" racing the watch loop's restart (it sees facia-aawd
+# missing mid-restart) left two facia-aawd and two bluetoothd fighting over the profiles.
+restart_bt() {
+	# a lock older than 2 minutes is left over from a restart that was killed
+	[ -n "$(find /tmp/facia-up-bt.lock -maxdepth 0 -mmin +2 2>/dev/null)" ] && rmdir /tmp/facia-up-bt.lock
+	mkdir /tmp/facia-up-bt.lock 2>/dev/null || { echo "facia-up: Bluetooth restart already running"; return 0; }
+	_restart_bt
+	rmdir /tmp/facia-up-bt.lock
+}
+_restart_bt() {
+	killall facia-aawd facia-hfp bluetoothd 2>/dev/null
+	sleep 1
+	bt-up off
+	sleep 1
+	bt-up >/dev/null || { echo "facia-up: Bluetooth failed"; return 1; }
+	in_gt "/usr/libexec/bluetooth/bluetoothd -n >> /tmp/bluetoothd.log 2>&1 &"
+	sleep 2
+	start_aawd
+}
+
+# Dashcam: facia-cam in the chroot, recording to /mnt/sd/dashcam (shown inside at /mnt). Runs unless
+# /mnt/sd/no-dashcam exists. Optional /mnt/sd/dashcam.conf: CAM_OPTS there are facia-cam options
+# (e.g. CAM_OPTS="-k 2048"). facia-cam keeps 1 GB of the card free by default. GPS: see start_gps.
+start_cam() {
+	[ -f /mnt/sd/no-dashcam ] && return 0
+	CAM_OPTS=; [ -f /mnt/sd/dashcam.conf ] && . /mnt/sd/dashcam.conf
+	date +%s > /tmp/facia-cam.started
+	[ -e /dev/video0 ] || load-cameras > /tmp/load-cameras.log 2>&1
+	mkdir -p /mnt/sd/dashcam
+	grep -q " $G/mnt " /proc/mounts || mount --bind /mnt/sd/dashcam $G/mnt
+	in_gt "facia-cam -o /mnt $CAM_OPTS >> /tmp/facia-cam.log 2>&1 &"
+}
+
+# Reversing camera: facia-rear shows the TP9950 camera full screen while CAN says the car is in reverse
+# (rear_* settings in /mnt/sd/car.conf; see tools/board/facia-rear.c). Always runs: with no CAN
+# settings it only answers SIGUSR1 (facia-up rear on) for testing.
+# GPS: facia-gps in the chroot finds the receiver on a USB serial port itself and publishes
+# /tmp/facia-gps.state (tools/gps/facia-gps.c). Optional car.conf gps_port = /dev/ttyUSB0 fixes the port.
+start_gps() {
+	pgrep -x facia-gps >/dev/null && return
+	p=$(sed -n 's/^[[:space:]]*gps_port[[:space:]]*=[[:space:]]*//p' /mnt/sd/car.conf 2>/dev/null | tail -1)
+	in_gt "facia-gps ${p:+-p $p} >> /tmp/facia-gps.log 2>&1 &"
+}
+
+start_rear() {
+	pgrep -f load-cameras >/dev/null && return 0	# loading already (started at boot)
+	[ -e /dev/video8 ] || load-cameras > /tmp/load-cameras.log 2>&1
+	setsid facia-rear >> /tmp/facia-rear.log 2>&1 < /dev/null &
+}
+
+# Sound: the SoC codec's line out and speaker amp are off at power-up.
+# The XPT4890 speaker amp's enable is PD20; the device tree names it (pa-pin-0) but sets
+# pa-pin-max to 0, so the codec driver never drives it: set it through the sunxi pin debug
+# interface. The amp is fed from I2S0 (ALSA card snddaudio0, the "default" in asound.conf), not
+# from the analog codec, whose line-out probably feeds the QN8027 FM transmitter (twi4 0x2c,
+# amux.ko's chip, unused here). PC11 is amux.ko's "codec_power_en".
+speaker_amp_on() {
+	d=/sys/kernel/debug/sunxi_pinctrl
+	[ -d $d ] || mount -t debugfs none /sys/kernel/debug 2>/dev/null
+	[ -w $d/function ] || return 0
+	echo "PD20 1" > $d/function
+	[ "$(cat /tmp/headphones 2>/dev/null)" = 1 ] || echo "PD20 1" > $d/data	# see jack_watch
+}
+
+# Headphones: the 3.5 mm jack gets the same I2S audio as the speaker amp. Its plug-detect is PH11
+# (high with a plug in; stock's gpio_detection.ko calls it "aux"), so the amp is switched off while
+# something is plugged in. /tmp/headphones holds 1 or 0. Two equal reads 0.3 s apart (the contacts
+# bounce as the plug goes in).
+jack_watch() {
+	d=/sys/kernel/debug/sunxi_pinctrl
+	[ -w $d/function ] || return 0
+	p=$(cat /tmp/facia-up.jack.pid 2>/dev/null)	# one watcher
+	[ -n "$p" ] && kill -0 "$p" 2>/dev/null && return 0
+	echo $$ > /tmp/facia-up.jack.pid
+	log() { echo "$(date +%T) facia-up jack: $*" >> /tmp/facia-up.log; }
+	echo PH11 > $d/sunxi_pin
+	echo "PH11 0" > $d/function
+	echo "PH11 1" > $d/pull
+	state=x prev=x
+	while :; do
+		echo PH11 > $d/sunxi_pin
+		read l < $d/data
+		v=${l##*: }
+		if [ "$v" = "$prev" ] && [ "$v" != "$state" ]; then
+			state=$v
+			echo $v > /tmp/headphones
+			if [ "$v" = 1 ]; then
+				echo "PD20 0" > $d/data
+				log "headphones in: speaker off"
+			else
+				echo "PD20 1" > $d/data
+				log "headphones out: speaker on"
+			fi
+		fi
+		prev=$v
+		sleep 0.3
+	done
+}
+
+mixer_defaults() {
+	speaker_amp_on
+	in_gt "amixer -q sset LINEOUT on; amixer -q sset 'LINEOUT volume' 24; amixer -q sset SPK on" 2>/dev/null
+	# The microphone, on MIC1 (capture channel 0). Measured 2026-12-21: at gain 20 / ADC 160
+	# speech came in near -43 dBFS (too quiet for speech recognition); gain 31 / ADC 168 puts
+	# it near -24 dBFS. The high-pass filter keeps road rumble out.
+	in_gt "amixer -q sset MIC1 on; amixer -q sset 'MIC1 Input Select' differ; amixer -q sset ADCHPF On; amixer -q sset 'MIC1 gain volume' 31; amixer -q sset 'ADC1 volume' 168" 2>/dev/null
+}
+
+# Save BlueZ's state to the card if it changed: write a new tar, then rename it over the old
+# one, so a power cut leaves either the old or the new file.
+bt_save() {
+	sum=$(tar cf - -C $G/var/lib/bluetooth . 2>/dev/null | md5sum | cut -d' ' -f1)
+	[ -n "$sum" ] && [ "$sum" != "$(cat /tmp/bt-state.sum 2>/dev/null)" ] || return 0
+	tar cf $BT_TAR.new -C $G/var/lib/bluetooth . && sync && mv $BT_TAR.new $BT_TAR && sync &&
+		echo "$sum" > /tmp/bt-state.sum
+}
+
+# Home Wi-Fi (optional: development and diagnostics at home). With /mnt/sd/home-wifi.conf (one or
+# more wpa_supplicant network blocks), wlan1 joins that network as a client alongside the access
+# point on wlan0; its address goes in /tmp/home-wifi.ip, the log and the heartbeat. One radio runs
+# both, so while it's connected the access point shares the home network's channel.
+start_sta() {
+	[ -f /mnt/sd/home-wifi.conf ] && [ -e /sys/class/net/wlan1 ] || return 0
+	if ! pgrep -f "wpa_supplicant -B -i wlan1" >/dev/null; then
+		# 5 GHz only by default: the unit's access point shares the radio and follows the home
+		# network's channel, and Android Auto wants 5 GHz. Channels without radar detection (DFS),
+		# which the access point can follow. car.conf home_wifi_freqs = MHz list, or "any".
+		f=$(sed -n 's/^[[:space:]]*home_wifi_freqs[[:space:]]*=[[:space:]]*//p' /mnt/sd/car.conf 2>/dev/null | tail -1)
+		[ -n "$f" ] || f="5180 5200 5220 5240 5745 5765 5785 5805 5825"
+		{ [ "$f" = any ] || echo "freq_list=$f"; cat /mnt/sd/home-wifi.conf; } > $G/tmp/wpa-home.conf
+		chmod 600 $G/tmp/wpa-home.conf
+		ip link set wlan1 up
+		in_gt "wpa_supplicant -B -i wlan1 -D nl80211 -c /tmp/wpa-home.conf -f /tmp/wpa-home.log"
+	fi
+	if ! pgrep -f "udhcpc -i wlan1" >/dev/null; then
+		setsid udhcpc -i wlan1 -b -s /bin/udhcpc-script -x hostname:"$(brand_name | tr "A-Z " "a-z-")-display" \
+			> /dev/null 2>&1 < /dev/null &
+	fi
+	# Roaming to another of the home network's access points can land on a different subnet or
+	# lease: ask for the address again when the access point changes.
+	b=$(in_gt "iw dev wlan1 link" 2>/dev/null | awk '/^Connected to/ { print $3 }')
+	if [ -n "$b" ] && [ -f /tmp/sta.bssid ] && [ "$b" != "$(cat /tmp/sta.bssid)" ]; then
+		echo "$(date +%T) facia-up: home wifi moved to another access point: renewing the address" >> /tmp/facia-up.log
+		pkill -USR1 -f "udhcpc -i wlan1"
+	fi
+	[ -n "$b" ] && echo "$b" > /tmp/sta.bssid
+}
+
+# Heartbeat: one line at each boot and one a minute on the card, so an unexpected reboot shows
+# when it happened and what was running just before. /mnt/sd/logs/heartbeat.log, kept under about
+# 1 MB (heartbeat.log.1 holds the previous one). Synced each time: a power cut keeps what was there.
+HB=/mnt/sd/logs/heartbeat.log
+hb_write() {
+	[ -d /mnt/sd/logs ] || mkdir -p /mnt/sd/logs 2>/dev/null || return 0
+	[ -f $HB ] && [ $(wc -c < $HB) -gt 1000000 ] && mv -f $HB $HB.1
+	echo "$*" >> $HB
+	sync
+}
+# Supply voltage. The board can't measure it as built: with a divider from the 5 V supply to the
+# "ADC" pad and its ratio in car.conf (vin_ratio = supply volts / pad volts, e.g. 4.03 for 10k over
+# 3.3k; calibrate against a meter), the gpadc module samples the pad 100 times a second.
+# vin_setup loads it; vin prints "NOW MIN" in volts (MIN since the last vin_reset), or "-".
+vin_ratio() {
+	sed -n 's/^[[:space:]]*vin_ratio[[:space:]]*=[[:space:]]*\([0-9.]*\).*/\1/p' /mnt/sd/car.conf 2>/dev/null | tail -1
+}
+vin_warn() {
+	w=$(sed -n 's/^[[:space:]]*vin_warn[[:space:]]*=[[:space:]]*\([0-9.]*\).*/\1/p' /mnt/sd/car.conf 2>/dev/null | tail -1)
+	echo "${w:-4.6}"
+}
+vin_setup() {
+	[ -n "$(vin_ratio)" ] || return 0
+	[ -e /proc/vin ] || insmod /lib/modules/extra/gpadc.ko 2>/dev/null
+}
+vin() {
+	r=$(vin_ratio)
+	[ -n "$r" ] && [ -r /proc/vin ] || { echo -; return; }
+	awk -v r="$r" '{ printf "%.2f %.2f\n", $1 * r / 1000, $2 * r / 1000 }' /proc/vin
+}
+vin_reset() {
+	[ -w /proc/vin ] && echo reset > /proc/vin
+}
+hb_line() {
+	read up _ < /proc/uptime
+	read l1 _ < /proc/loadavg
+	mem=$(awk '/MemAvailable/ { print int($2 / 1024) }' /proc/meminfo)
+	t=$(cat /sys/class/thermal/thermal_zone0/temp 2>/dev/null)
+	v=$(vin)
+	[ "$v" = - ] && v="vin -" || v="vin ${v% *}V min ${v#* }V"
+	echo "$(date '+%F %T') up ${up%.*}s load $l1 mem ${mem}M cpu ${t:+$((t / 1000))}C $v" \
+	     "aa $(cut -d' ' -f1 $G/tmp/facia-aa.state 2>/dev/null) cam $(cut -d' ' -f1 $G/tmp/facia-cam.state 2>/dev/null)" \
+	     "hp $(cat /tmp/headphones 2>/dev/null) home $(cat /tmp/home-wifi.ip 2>/dev/null || echo -)"
+}
+
+watch() {
+	boots=$(( $(cat /mnt/sd/logs/boots 2>/dev/null || echo 0) + 1 ))
+	mkdir -p /mnt/sd/logs 2>/dev/null && echo $boots > /mnt/sd/logs/boots
+	hb_write "=== boot $boots: $(uname -r), $(date '+%F %T')"
+	vin_setup
+	log() { echo "$(date +%T) facia-up watch: $*" >> /tmp/facia-up.log; }
+	rm -f $OFF
+	# the screen first: facia-dash and the reversing camera don't need the radios or the userland
+	setsid facia-dash > /tmp/facia-dash.log 2>&1 < /dev/null &
+	bootmark facia-dash started
+	start_rear &
+	"$0" >> /tmp/facia-up.log 2>&1
+	bootmark facia-up done
+	last=idle
+	quiet_since=$(date +%s)
+	last_bt=0
+	BT_TAR=/mnt/sd/bt/state.tar
+	n=0
+	while true; do
+		sleep 3
+		n=$((n + 1)); [ $((n % 10)) -eq 0 ] && bt_save
+		[ $((n % 20)) -eq 0 ] && { hb_write "$(hb_line)"; vin_reset; }	# every minute
+		[ $((n % 5)) -eq 0 ] && start_sta	# home Wi-Fi, if set up: start what isn't running
+		media-up	# the music library: USB drives in and out, and its server
+		v=$(vin)
+		if [ "$v" != - ]; then
+			echo "${v% *} V  (lowest ${v#* } V this minute)" > /tmp/vin.text
+			# a dip below vin_warn (car.conf, default 4.6 V): logged and synced at once, in case
+			# it goes on to reset the board (once per minute: the minimum resets each minute)
+			if [ $((n % 20)) -ne 0 ] && [ "$dip_logged" != "$((n / 20))" ] &&
+			   awk -v m="${v#* }" -v w="$(vin_warn)" 'BEGIN { exit !(m < w) }'; then
+				hb_write "$(date '+%F %T') dip: supply fell to ${v#* }V (now ${v% *}V)"
+				dip_logged=$((n / 20))
+			fi
+		fi
+		[ $n -eq 20 ] && seedrng -d /mnt/sd/seedrng >/dev/null 2>&1	# a seed for the next boot (see rdinit)
+		pgrep -x facia-dash >/dev/null || { log "facia-dash not running: starting it"; setsid facia-dash >> /tmp/facia-dash.log 2>&1 < /dev/null & }
+		pgrep -x facia-rear >/dev/null || { log "facia-rear not running: starting it"; start_rear; }
+		pgrep -x facia-gps >/dev/null || { log "facia-gps not running: starting it"; start_gps; }
+		# the dashcam doesn't stop for facia-up stop: only Android Auto does
+		# (at most once a minute: it stops by itself if there's no room or no camera)
+		if [ ! -f /mnt/sd/no-dashcam ] && ! pgrep -x facia-cam >/dev/null &&
+		   [ $(( $(date +%s) - $(cat /tmp/facia-cam.started 2>/dev/null || echo 0) )) -ge 60 ]; then
+			log "facia-cam not running: starting it ($(cat $G/tmp/facia-cam.state 2>/dev/null))"; start_cam
+		fi
+		[ -f $OFF ] && continue
+		now=$(date +%s)
+		if ! pgrep -x facia-aa >/dev/null; then
+			# facia-aa exits at the end of each session, so the next one starts in a fresh process
+			if [ "$last" = connected ]; then
+				log "Android Auto session ended: restarting facia-aa, power-cycling Bluetooth so the phone can reconnect"
+				start_aa; restart_bt; last_bt=$now; quiet_since=$now
+			else
+				log "facia-aa not running: restarting it"
+				start_aa
+			fi
+			last=idle
+			continue
+		fi
+		# sound follows the USB converter: plugged in or unplugged, facia-aa restarts onto the right
+		# output (a session drops for that; the phone reconnects as after any session end). The new
+		# output has to hold for 8 s first, so a USB hub dropping out for a moment restarts nothing.
+		a=$(alsa_dev)
+		if [ "$a" = "$(cat /tmp/facia-aa.alsa 2>/dev/null)" ]; then
+			a_pend=
+		elif [ "$a" != "$a_pend" ]; then
+			a_pend=$a; a_since=$now
+		elif [ $((now - a_since)) -ge 8 ]; then
+			log "sound output now $a (was $(cat /tmp/facia-aa.alsa 2>/dev/null)): restarting facia-aa"
+			a_pend=
+			start_aa
+		fi
+		state=$(cut -d' ' -f1 $G/tmp/facia-aa.state 2>/dev/null)
+		if [ "$state" = connected ]; then
+			quiet_since=$now
+		elif [ "$last" = connected ]; then
+			log "Android Auto session ended: power-cycling Bluetooth so the phone can reconnect"
+			restart_bt; last_bt=$now; quiet_since=$now
+		elif [ $((now - quiet_since)) -ge 600 ] && [ $((now - last_bt)) -ge 600 ]; then
+			in_gt "hcitool con" 2>/dev/null | grep -q ACL ||
+				{ log "no phone for 10 minutes: power-cycling Bluetooth"; restart_bt; last_bt=$now; }
+			quiet_since=$now
+		fi
+		pgrep -x facia-aawd >/dev/null || { log "facia-aawd not running: restarting Bluetooth"; restart_bt; last_bt=$now; }
+		[ -f /mnt/sd/no-hfp ] || pgrep -x facia-hfp >/dev/null ||
+			{ log "facia-hfp not running: restarting Bluetooth"; restart_bt; last_bt=$now; }
+		[ -n "$state" ] && last=$state
+	done
+}
+
+case "$1" in
+stop)	touch $OFF; stop; exit 0 ;;
+sh)	chroot $G /bin/sh -l; exit ;;
+bt)	restart_bt; exit ;;
+aa)	start_aa; exit ;;
+cam)	start_cam; exit ;;
+lock)	killall -USR1 facia-cam; exit ;;
+gps)	start_gps; exit ;;
+jack)	jack_watch; exit ;;
+sta)	start_sta; exit ;;
+rear)	case "$2" in on) killall -USR1 facia-rear ;; off|"") killall -USR2 facia-rear ;; esac; exit ;;
+watch)	watch; exit ;;
+"")	rm -f $OFF ;;
+*)	echo "usage: facia-up [stop|sh|bt|aa|cam|lock|rear on|rear off|watch]"; exit 1 ;;
+esac
+
+bootmark facia-up start
+# Bluetooth's attach takes about 4 s (firmware download at 115200 baud): run it while the userland,
+# the Wi-Fi driver and the access point come up (its sunxi-bt power switch doesn't need the Wi-Fi
+# driver), and wait for it before BlueZ.
+BT_OK=/tmp/facia-up.bt-ok
+rm -f $BT_OK
+bt_pid=
+if [ -e /sys/class/bluetooth/hci0 ]; then
+	touch $BT_OK
+else
+	( bt-up >/dev/null && touch $BT_OK; bootmark bluetooth attached ) &
+	bt_pid=$!
+fi
+# Userland.
+if ! mountpoint -q $G; then
+	mkdir -p $G
+	mount -t squashfs -o ro,loop $IMG $G || exit 1
+fi
+for d in proc sys dev; do mountpoint -q $G/$d || mount --bind /$d $G/$d; done
+mountpoint -q $G/dev/pts || mount --bind /dev/pts $G/dev/pts
+mountpoint -q $G/tmp || mount -t tmpfs -o size=16m tmpfs $G/tmp
+mountpoint -q $G/run || mount -t tmpfs -o size=4m tmpfs $G/run
+if ! mountpoint -q $G/var; then
+	mount -t tmpfs -o size=4m tmpfs $G/var
+	mkdir -p $G/var/lib/bluetooth $G/var/lib/dbus $G/var/lib/misc
+	ln -s ../run $G/var/run; ln -s ../tmp $G/var/log; ln -s ../tmp $G/var/cache
+fi
+bootmark userland mounted
+# The Wi-Fi driver lives in the userland image (kept out of the boot image to load faster)
+if ! grep -q "^8733bs " /proc/modules; then
+	ko=$G/opt/facia/modules/8733bs.ko; [ -f $ko ] || ko=/lib/modules/extra/8733bs.ko
+	insmod $ko rtw_country_code=GB
+fi
+bootmark wifi driver loaded
+for i in 1 2 3 4 5 6 7 8 9 10; do [ -e /sys/class/net/wlan0 ] && break; sleep 0.5; done
+bootmark wlan0
+
+# BlueZ names its state folders by address (with colons), which FAT can't hold. It runs on a
+# tmpfs, restored from a tar on the card and saved back by the watch loop when it changes
+# (bt_save). The ext2 image used before kept getting corrupted by power cuts (no journal, no
+# e2fsck here), and then pairings silently failed to save.
+BT_TAR=/mnt/sd/bt/state.tar
+mkdir -p /mnt/sd/bt
+grep -q " $G/var/lib/bluetooth tmpfs " /proc/mounts || {
+	umount $G/var/lib/bluetooth 2>/dev/null
+	mount -t tmpfs -o size=2m,mode=0700 bt-state $G/var/lib/bluetooth
+	if [ -f $BT_TAR ]; then
+		tar xf $BT_TAR -C $G/var/lib/bluetooth
+	elif [ -f /mnt/sd/bt/state.img ]; then
+		# one-off migration from the old image
+		lo=$(losetup -f); mkdir -p /mnt/bt-old
+		losetup -r $lo /mnt/sd/bt/state.img && mount -t ext2 -o ro $lo /mnt/bt-old &&
+			cp -a /mnt/bt-old/. $G/var/lib/bluetooth/ && rm -rf $G/var/lib/bluetooth/lost+found
+		umount /mnt/bt-old 2>/dev/null; losetup -d $lo 2>/dev/null
+	fi
+}
+mkdir -p $G/run/dbus
+
+# Wi-Fi credentials, generated once.
+W=/mnt/sd/aa/wifi.conf
+if [ ! -f $W ]; then
+	[ -n "$bt_pid" ] && wait $bt_pid	# the SSID is named after the Bluetooth address
+	mkdir -p /mnt/sd/aa
+	tail=$(cat /sys/class/bluetooth/hci0/address 2>/dev/null | tr -d : | tail -c 5 | tr a-f A-F)
+	[ -n "$tail" ] || tail=$(cat /sys/class/net/wlan0/address | tr -d : | tail -c 5 | tr a-f A-F)
+	key=$(tr -dc 'A-HJ-NP-Za-km-z2-9' < /dev/urandom | head -c 20)
+	printf 'SSID=%s-%s\nKEY=%s\n' "$(conf $BRAND ap_prefix "$(brand_name)")" "$tail" "$key" > $W
+fi
+. $W
+# Band: BAND=5 (channel 36, the default) or BAND=2.4 (channel 6), in wifi.conf.
+case "${BAND:-5}" in
+2.4) HWMODE=g; CHANNEL=${CHANNEL:-6} ;;
+*)   HWMODE=a; CHANNEL=${CHANNEL:-36} ;;
+esac
+BSSID=$(cat /sys/class/net/wlan0/address)
+
+# a restart (facia-up run by hand): stop what's running first
+if pgrep -x hostapd >/dev/null || pgrep -x dbus-daemon >/dev/null || pgrep -x facia-aa >/dev/null; then
+	stop
+	sleep 1
+fi
+bootmark ready for services
+
+# Access point (stock's working 5 GHz settings) and DHCP.
+ip addr flush dev wlan0 2>/dev/null
+ip addr add $IP/24 dev wlan0
+ip link set wlan0 up
+cat > $G/tmp/hostapd.conf <<EOF
+interface=wlan0
+driver=nl80211
+ctrl_interface=/run/hostapd
+ssid=$SSID
+country_code=GB
+hw_mode=$HWMODE
+channel=$CHANNEL
+ieee80211n=1
+# 20 MHz: for 40 MHz hostapd first scans for neighbours, which never completes with this
+# driver (and this hostapd has no noscan). 72 Mbit/s is plenty for Android Auto.
+ht_capab=[SHORT-GI-20]
+wmm_enabled=1
+auth_algs=1
+wpa=2
+wpa_key_mgmt=WPA-PSK
+rsn_pairwise=CCMP
+wpa_passphrase=$KEY
+max_num_sta=4
+EOF
+rm -f $G/run/dbus-daemon.pid $G/run/dbus/system_bus_socket
+in_gt "dbus-uuidgen --ensure; dbus-daemon --system"
+# Home Wi-Fi first, if set up: the radio runs both on one channel, and an access point that has to
+# move to the home network's channel later drops the phone. Wait up to 4 s for it to join.
+if [ -f /mnt/sd/home-wifi.conf ]; then
+	start_sta
+	for i in $(seq 1 8); do
+		[ "$(cat /sys/class/net/wlan1/operstate 2>/dev/null)" = up ] && break
+		sleep 0.5
+	done
+	bootmark home wifi $(cat /sys/class/net/wlan1/operstate 2>/dev/null)
+fi
+in_gt "hostapd -B -t /tmp/hostapd.conf > /tmp/hostapd.log 2>&1"
+in_gt "dnsmasq --interface=wlan0 --bind-interfaces --port=0 --dhcp-range=192.168.50.10,192.168.50.50,12h --dhcp-leasefile=/tmp/dnsmasq.leases --log-dhcp --log-facility=/tmp/dnsmasq.log"
+bootmark ap up
+# the remote shell on Wi-Fi, if switched on (usb-mode starts it too, but not in USB host mode)
+[ -f /mnt/sd/remote-shell ] && ! pgrep -f "telnetd -l" >/dev/null && remote-shell apply
+[ -n "$bt_pid" ] && wait $bt_pid
+[ -f $BT_OK ] || { echo "facia-up: Bluetooth failed"; exit 1; }
+for i in $(seq 1 20); do [ -S $G/run/dbus/system_bus_socket ] && break; sleep 0.1; done
+in_gt "/usr/libexec/bluetooth/bluetoothd -n > /tmp/bluetoothd.log 2>&1 &"
+# facia-aawd and facia-hfp need BlueZ's adapter on D-Bus
+for i in $(seq 1 30); do
+	in_gt "dbus-send --system --print-reply --dest=org.bluez /org/bluez/hci0 org.freedesktop.DBus.Properties.Get string:org.bluez.Adapter1 string:Address" >/dev/null 2>&1 && break
+	sleep 0.1
+done
+bootmark bluez up
+start_aawd
+bootmark aawd started
+mixer_defaults
+setsid "$0" jack > /dev/null 2>&1 < /dev/null &
+# The Android Auto head unit. The credential folder is shown inside the chroot at /run/aa.
+start_aa
+bootmark facia-aa started
+echo "facia-up: Bluetooth \"$(bt_name)\" discoverable; Wi-Fi $SSID on $IP; logs in $G/tmp"
+grep -h -E "AP-ENABLED|registered|adapter|error|fail" $G/tmp/hostapd.log $G/tmp/facia-aawd.log $G/tmp/facia-aa.log 2>/dev/null | tail -8

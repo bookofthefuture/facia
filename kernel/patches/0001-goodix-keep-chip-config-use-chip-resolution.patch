@@ -1,0 +1,46 @@
+--- a/drivers/input/touchscreen/goodix.c
++++ b/drivers/input/touchscreen/goodix.c
+@@ -346,9 +346,21 @@
+ 				&ts->abs_x_max) ||
+ 			device_property_read_u32(&ts->client->dev, "touchscreen-size-y",
+ 				&ts->abs_y_max)) {
+-		dev_err(&ts->client->dev,
+-				"touchscreen-size-x and/or -y missing, \
+-				will use config in default\n");
++		/* gt-display: no size in the device tree, so use the
++		 * resolution stored in the controller's own config. */
++		u8 res[4];
++
++		if (!goodix_i2c_read(ts->client, GOODIX_REG_CONFIG_DATA + 1,
++				     res, sizeof(res)) &&
++		    get_unaligned_le16(&res[0]) && get_unaligned_le16(&res[2])) {
++			ts->abs_x_max = get_unaligned_le16(&res[0]) - 1;
++			ts->abs_y_max = get_unaligned_le16(&res[2]) - 1;
++		} else {
++			ts->abs_x_max = GOODIX_MAX_WIDTH;
++			ts->abs_y_max = GOODIX_MAX_HEIGHT;
++			dev_err(&ts->client->dev,
++				"no touchscreen size; using defaults\n");
++		}
+ 	}
+ 
+ 	if (device_property_read_u32(&ts->client->dev,
+@@ -446,7 +458,7 @@
+  *         return error;
+  * } */
+ 
+-static int goodix_update_firmware(struct goodix_ts_data *ts)
++static int __maybe_unused goodix_update_firmware(struct goodix_ts_data *ts)
+ {
+ 	u8 cfg_array[] = CTP_CFG_GROUP1;
+ 	int error = 0;
+@@ -614,7 +626,8 @@
+ 	DBG_INFO("\n");
+ 	goodix_read_config(ts);
+ 	DBG_INFO("\n");
+-	goodix_update_firmware(ts);
++	/* gt-display: never overwrite the controller config. The SDK table
++	 * is for a GT5688 720x1280 panel, not this GT911 1024x600 one. */
+ 	DBG_INFO("\n");
+ 
+ 	error = goodix_request_input_dev(ts, version_info, id_info);

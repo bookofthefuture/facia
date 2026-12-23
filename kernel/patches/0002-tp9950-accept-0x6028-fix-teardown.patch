@@ -1,0 +1,83 @@
+--- a/drivers/media/platform/sunxi-vin/modules/sensor/tp9950.c
++++ b/drivers/media/platform/sunxi-vin/modules/sensor/tp9950.c
+@@ -29,6 +29,8 @@
+ MODULE_DESCRIPTION("A low-level driver for TP9950 sensors");
+ MODULE_LICENSE("GPL");
+ 
++static int detect_ready;	/* gt-display: detect device fully set up */
++
+ #define MCLK              (27*1000*1000)
+ #define CLK_POL           V4L2_MBUS_PCLK_SAMPLE_FALLING
+ #define V4L2_IDENT_SENSOR 0x5028
+@@ -512,7 +514,9 @@
+ 	rdval = ((rdval2<<8) & 0xff00) | rdval1;
+ 	sensor_print("V4L2_IDENT_SENSOR = 0x%x\n", rdval);
+ 
+-	while ((rdval != V4L2_IDENT_SENSOR) && (cnt < 5)) {
++	/* gt-display: the F900CAN has the 0x6028 revision; the stock driver accepts both. */
++#define TP9950_ID_OK(v) ((v) == V4L2_IDENT_SENSOR || (v) == 0x6028)
++	while (!TP9950_ID_OK(rdval) && (cnt < 5)) {
+ 		sensor_read(sd, 0xfe, &rdval1);
+ 		sensor_read(sd, 0xff, &rdval2);
+ 		rdval = ((rdval2<<8) & 0xff00) | rdval1;
+@@ -521,7 +525,7 @@
+ 		cnt++;
+ 	}
+ 
+-	if (rdval != V4L2_IDENT_SENSOR)
++	if (!TP9950_ID_OK(rdval))
+ 		return -ENODEV;
+ 
+ 	return 0;
+@@ -1079,12 +1083,14 @@
+ 		goto free_det;
+ 	}
+ 
++	detect_ready = 1;	/* gt-display */
+ 	return 0;
+ 
+ 
+ free_det:
+ 	tp9950_sensor_det_remove();
+ 
++	device_destroy(sensor_indetect.sensor_class, sensor_indetect.devno);	/* gt-display */
+ free_class:
+ 	class_destroy(sensor_indetect.sensor_class);
+ 
+@@ -1110,6 +1116,9 @@
+ 	sd = cci_dev_remove_helper(client, &cci_drv);
+ 
+ #if SENSOR_DETECT_KTHREAD
++	if (!detect_ready)	/* gt-display: probe already undid all of this */
++		goto out;
++	detect_ready = 0;
+ 	tp9950_sensor_det_remove();
+ 
+ 	device_destroy(sensor_indetect.sensor_class, sensor_indetect.devno);
+@@ -1117,6 +1126,7 @@
+ 	cdev_del(sensor_indetect.cdev);
+ 	kfree(sensor_indetect.cdev);
+ 	unregister_chrdev_region(sensor_indetect.devno, 1);
++out:
+ #endif
+ 
+ 	kfree(to_state(sd));
+@@ -1131,6 +1141,9 @@
+ 	sd = cci_dev_remove_helper(client, &cci_drv);
+ 
+ #if SENSOR_DETECT_KTHREAD
++	if (!detect_ready)	/* gt-display: probe already undid all of this */
++		goto out;
++	detect_ready = 0;
+ 	tp9950_sensor_det_remove();
+ 
+ 	device_destroy(sensor_indetect.sensor_class, sensor_indetect.devno);
+@@ -1138,7 +1151,7 @@
+ 	cdev_del(sensor_indetect.cdev);
+ 	kfree(sensor_indetect.cdev);
+ 	unregister_chrdev_region(sensor_indetect.devno, 1);
+-
++out:
+ #endif
+ 	kfree(to_state(sd));
+ }

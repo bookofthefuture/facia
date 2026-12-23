@@ -1,0 +1,10 @@
+config BR2_PACKAGE_LIBCEDARC
+	bool "libcedarc (Allwinner Cedar video, mpp variant)"
+	depends on BR2_arm
+	depends on BR2_INSTALL_LIBSTDCPP
+	select BR2_PACKAGE_ZLIB
+	help
+	  Allwinner's Cedar video decoder/encoder framework for the V851s/V853
+	  family (mpp_libcedarc from the TinyVision Tina SDK), built from
+	  source, plus the SDK's prebuilt armhf glibc codec libraries
+	  (H.264, H.265, MJPEG, encoder).

@@ -1,0 +1,17 @@
+# Camera test (stock load order from /etc/init.d/rc.modules): our vin framework and sensor drivers.
+drivers/media/v4l2-core/videobuf2-core.ko
+drivers/media/v4l2-core/videobuf2-memops.ko
+drivers/media/v4l2-core/videobuf2-dma-contig.ko
+drivers/media/v4l2-core/videobuf2-v4l2.ko
+drivers/media/platform/sunxi-vin/vin_io.ko
+drivers/media/platform/sunxi-vin/modules/sensor/p1_mipi.ko
+drivers/media/platform/sunxi-vin/modules/sensor/tp9950.ko
+drivers/media/platform/sunxi-vin/vin_v4l2.ko
+# Other vendor hardware drivers, for identification.
+stock/gsensor.ko
+stock/amux.ko
+stock/gpio_detection.ko
+# Android Auto stack: Wi-Fi (RTL8733BS on sdc1) and the 2D engine for the projection video.
+ext/8733bs.ko
+drivers/char/sunxi_g2d/g2d_sunxi.ko
+drivers/mtd/devices/block2mtd.ko

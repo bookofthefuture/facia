@@ -1,0 +1,61 @@
+#!/bin/sh
+# Test initramfs for the F900CAN custom kernel. U-Boot passes rdinit=/rdinit.
+# Mounts the basics, loads our CAN / USB-serial / USB-audio modules, mounts the microSD card
+# and gives a shell on the serial console. Nothing on the SPI flash is touched.
+
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+mkdir -p /dev/pts /mnt/sd /tmp
+mount -t devpts devpts /dev/pts
+mount -t tmpfs tmpfs /tmp
+bootmark rdinit
+dmesg > /tmp/dmesg.boot	# the kernel's own boot, before the Wi-Fi driver's chatter overruns the log
+
+echo
+echo "=== Facia initramfs: $(uname -r) $(uname -v) ==="
+
+for m in $(cat /etc/modules-load); do
+	insmod "/lib/modules/$(uname -r)/$m" || echo "!! failed to load $m"
+done
+
+bootmark modules loaded
+# microSD: first partition (FAT), or the whole card if it has no partition table (Windows formats
+# some cards that way; U-Boot reads both). Try both common device names.
+for dev in /dev/mmcblk0p1 /dev/mmcblk1p1 /dev/mmcblk0 /dev/mmcblk1; do
+	[ -b "$dev" ] && mount -t vfat "$dev" /mnt/sd && echo "microSD $dev mounted on /mnt/sd" && break
+done
+bootmark sd mounted
+# Randomness: the board has no hardware RNG, so at boot the kernel's pool is empty and hostapd holds
+# back its WPA keys, turning the phone away for ~15 s. Feed in the seed saved last time (credited);
+# facia-up watch saves a fresh one once the board has been up a minute.
+mountpoint -q /mnt/sd && seedrng -d /mnt/sd/seedrng >/dev/null 2>&1
+
+# Virtual CAN for testing (can-up sim); the zcan parameter cache lives on the SD card when there is one.
+ip link add dev vcan0 type vcan 2>/dev/null && ip link set vcan0 up
+if mountpoint -q /mnt/sd; then export ZCAN_CACHE=/mnt/sd/zcan-cache; else export ZCAN_CACHE=/tmp/zcan-cache; fi
+echo "export ZCAN_CACHE=$ZCAN_CACHE" > /etc/profile
+# Developer tools kept in the userland image (mounted at /facia by facia-up)
+echo 'export PATH=$PATH:/facia/opt/facia/bin' >> /etc/profile
+
+# Android Auto and the dashboard, supervised (facia-up stop pauses them). /mnt/sd/no-autostart
+# skips this, for bench work. Started as early as possible: boot time is the screen's time.
+if [ -f /mnt/sd/userland.squashfs ] && [ ! -f /mnt/sd/no-autostart ]; then
+	echo "Starting facia-up watch (Android Auto, facia-dash); log in /tmp/facia-up.log"
+	bootmark facia-up watch
+	setsid facia-up watch < /dev/null > /dev/null 2>&1 &
+fi
+
+# USB-C port: device mode (console + ethernet to the PC) unless /mnt/sd/usb-mode says host. See usb-mode.
+# In the background: it waits on the controller for a couple of seconds.
+( usb-mode boot; bootmark usb up ) &
+
+echo "Modules loaded: $(cut -d' ' -f1 /proc/modules | tr '\n' ' ')"
+echo "Sound cards:"; cat /proc/asound/cards 2>/dev/null
+echo "CAN: plug in the UCAN (via a powered hub) and run can-up; or can-up sim for the simulator. Then zcan info."
+echo
+
+
+while true; do
+	setsid cttyhack sh -l
+done

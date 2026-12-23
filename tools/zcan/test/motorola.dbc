@@ -1,0 +1,9 @@
+VERSION ""
+
+BO_ 1792 TestFrame: 8 Vector__XXX
+ SG_ BE16 : 7|16@0+ (1,0) [0|65535] "" Vector__XXX
+ SG_ BE12 : 23|12@0- (0.5,0) [0|0] "V" Vector__XXX
+ SG_ LE4 : 36|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ BigExt : 63|8@0+ (1,0) [0|255] "" Vector__XXX
+BO_ 2565861651 ExtFrame: 2 Vector__XXX
+ SG_ Word : 0|16@1+ (1,0) [0|65535] "" Vector__XXX

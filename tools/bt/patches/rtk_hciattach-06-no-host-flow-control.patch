@@ -1,0 +1,13 @@
+--- a/hciattach_rtk.c
++++ b/hciattach_rtk.c
+@@ -1180,7 +1180,9 @@
+ 		/* For the last pkt, wait for its complete */
+ 		tcdrain(dd);
+ 
+-		if (rtb_cfg.uart_flow_ctrl) {
++		/* gt-display: F900CAN wires uart3 without RTS/CTS. The chip keeps its own flow
++		 * control (config bit), but the host must not wait for a CTS that isn't there. */
++		if (rtb_cfg.uart_flow_ctrl && 0) {
+ 			RS_INFO("Enable host hw flow control");
+ 			ti->c_cflag |= CRTSCTS;
+ 		} else {

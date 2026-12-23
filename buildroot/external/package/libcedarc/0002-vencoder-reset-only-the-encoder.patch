@@ -1,0 +1,18 @@
+vencoder: reset only the encoder, not the whole video engine
+
+nResetVeMode 0 makes libVE reset the whole engine when the encoder starts
+and after a timeout, which wipes the state of a decoder running alongside
+(Android Auto's picture goes green or blocky as the dashcam starts). Mode 1
+is libVE's "just reset encoder".
+
+--- a/vencoder/vencoder.c
++++ b/vencoder/vencoder.c
+@@ -492,7 +492,7 @@
+     mVeConfig.nEnableAfbcFlag = 0;
+     mVeConfig.nFormat = eCodecType;
+     mVeConfig.nWidth = 0;
+-    mVeConfig.nResetVeMode = 0;
++    mVeConfig.nResetVeMode = 1;
+     venc_ctx->pVeOpsSelf = CdcVeInit(venc_ctx->veOpsS, &mVeConfig);
+     if(venc_ctx->pVeOpsSelf == NULL)
+     {

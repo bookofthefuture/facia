@@ -1,0 +1,5 @@
+#!/bin/sh
+# Live preview from the rear (road-facing) camera on the screen, with auto exposure and white balance.
+# Usage: camview [frames]   (default runs ~10 minutes; Ctrl-C to stop)
+[ -e /dev/video0 ] || load-cameras >/dev/null 2>&1
+exec camtest -r -a -s -b 12 -d /dev/video0 -w 1280 -h 720 -n "${1:-18000}" -o /tmp/camview.raw

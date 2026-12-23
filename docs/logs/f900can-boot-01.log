@@ -1,0 +1,138 @@
+# F900CAN (F90C-MAIN-V2.1) UART0 boot log, 2026-12-19
+# TX0 pad, 3.3 V, 115200 8N1, CP210x on COM16. Board powered from USB-C with display, camera,
+# mic, speaker, external button and Wi-Fi antenna disconnected.
+# Leading line noise before BOOT0 removed; lines that PuTTY had wrapped are rejoined.
+
+[15]HELLO! BOOT0 is starting!
+[18]BOOT0 commit : 7cbc2fc77e
+[22][pmu]: bus read error
+[24]set pll start
+[26]periph0 has been enabled
+[29]set pll end
+[30]board init ok
+[32]DRAM use external ZQ!!
+[35]chip id check OK
+[37]POWER SETTING ERROR!
+[39]DRAM BOOT DRIVE INFO: V0.19
+[42]DRAM CLK = 888 MHz
+[44]DRAM Type = 3 (2:DDR2,3:DDR3)
+[48]DRAMC ZQ value: 0x7b7bfb
+[50]DRAM ODT value: 0x42.
+[54]DRAM SIZE =256 M
+[56]dram_tpr4:0x0
+[63]DRAM simple test OK.
+[65]rtc standby flag is 0x0, super standby flag is 0x0
+[70]dram size =256
+[73]audio:avcc calibration
+[78]spi sample_mode:1 sample_delay:19
+[82]spinor id is: 20 40 18, read cmd: 6b
+[86]Succeed in reading toc file head.
+[89]The size of toc is 64000.
+[109]Entry_name        = optee
+[112]Entry_name        = u-boot-lzma
+[115]LZMA: Image address............... 0x42e0cc00
+[120]LZMA: Properties address.......... 0x42e0cc00
+[125]LZMA: Uncompressed size address... 0x42e0cc05
+[129]LZMA: Compressed data address..... 0x42e0cc0d
+[134]LZMA: Destination address......... 0x40000000
+[139]LZMA: Uncompresed size............ 0x00080000
+[143]LZMA: Compresed size.............. 0x000397c9
+[812]LZMA: Uncompressed ............... 0x00080000
+[816]uboot run addr:43000000
+[821]Entry_name        = dtb
+[825]Jump to second Boot.
+M/TC: OP-TEE version: 2c52b317-dirty (gcc version 5.3.1 20160412 (Linaro GCC 5.3-2016.05)) #3 Fri Aug 12 11:46:59 UTC 2022 arm
+E/TC:0 0 platform_standby_fdt_parse:133 no pmu node
+E/TC:0 0 sunxi_twi_parse_from_dt:121 no pmu node
+
+
+U-Boot 2018.07 (Jun 11 2025 - 01:49:46 +0000) Allwinner Technology
+
+[00.888]CPU:   Allwinner Family
+[00.891]Model: sun8iw21
+[00.893]DRAM:  256 MiB
+[00.896]Relocation Offset is: 0cf44000
+[00.913]secure enable bit: 0
+E/TC:0   tee_read_fdt:433 fine node /firmware/optee failed with FDT_ERR_NOTFOUND
+[00.925]smc_tee_inform_fdt failed with: ffff0000
+FDT ERROR:fdt_get_regulator_name:get property handle twi-supply error:FDT_ERR_INTERNAL
+bias_name:pc_bias        bias_vol:1800
+bias_name:pi_bias        bias_vol:1800
+[00.945]----------bootreason val=2-----------
+[00.949]CPU=900 MHz,PLL6=600 Mhz,AHB=200 Mhz, APB1=24Mhz  MBus=300Mhz
+[00.955]gic: sec monitor mode
+sunxi flash map init
+SPI ALL:   ready
+[00.962]line:724 init_clocks
+[00.966]flash init start
+[00.968]workmode = 0,storage type = 3
+[00.973]spi sample_mode:1 sample_delay:19
+[00.978]spi sunxi_slave->max_hz:100000000
+SF: Detected XM25QH128C( ) with page size 256 Bytes, erase size 64 KiB, total 16 MiB
+[00.990]sunxi flash init ok
+[00.993]drv_disp_init
+[00.999]handle_num : 4
+partno erro : can't find partition bootloader
+partno erro : can't find partition boot-resource
+Get bootloader and boot-resource partition number fail!
+request pwm success, pwm9:pwm9:0x2000c00.
+[01.025]drv_disp_init finish
+[01.028]Loading Environment from SUNXI_FLASH... OK
+root_partition is rootfs
+set root to /dev/mtdblock3
+[01.343]update part info
+[01.345]update bootcmd
+[01.348]change working_fdt 0x4bf03e70 to 0x4bee3e70
+disable nand error: FDT_ERR_NOTFOUND
+[01.363]## error: update_fdt_dram_para : FDT_ERR_NOTFOUND
+[01.370]update dts
+Hit any key to stop autoboot:  0
+[01.430]no vendor_boot partition is found
+Android's image name: v553-f900_1024x6
+[01.478]Starting kernel ...
+
+mount: mounting none on /dev failed: Resource busy
+/pseudo_init: line 468: bootPlay: not found
+mount: mounting /dev/by-name/rootfs_data on /overlay failed: No such file or directory
+Mount Failed: formating /dev/by-name/rootfs_data to jffs2 ...
+mkfs.jffs2: error!: Unrecognisable erase size
+
+starting pid 719, tty '': '/etc/preinit'
+can't run '/etc/preinit': No such file or directory
+starting pid 720, tty '': '/bin/mount -t proc proc /proc'
+mount: mounting proc on /proc failed: Resource busy
+starting pid 721, tty '': '/bin/mount -t tmpfs tmpfs /run'
+mount: mounting tmpfs on /run failed: No such file or directory
+starting pid 722, tty '': '/bin/mount -o remount,rw /'
+starting pid 723, tty '': '/bin/mkdir -p /dev/pts'
+starting pid 724, tty '': '/bin/mkdir -p /dev/shm'
+starting pid 725, tty '': '/bin/mount -a'
+starting pid 726, tty '': '/bin/hostname -F /etc/hostname'
+can't run '/bin/hostname': No such file or directory
+starting pid 727, tty '': '/etc/init.d/rcS boot'
+------run rc.preboot file-----
+------run rc.modules file-----
+------run rc.final file-----
+Load mpp modules
+insmod: can't insert '/lib/modules/4.9.191/sunxi_aio.ko': No such file or directory
+insmod: can't insert '/lib/modules/4.9.191/sunxi_eise.ko': No such file or directory
+insmod: can't insert '/lib/modules/4.9.191/nna_sunxi.ko': No such file or directory
+Starting logging: start-stop-daemon: unrecognized option: exec
+start-stop-daemon: unrecognized option: exec
+OK
+Populating /dev using udev: done
+mkdir: can't create directory '/dev/pts': File exists
+mkdir: can't create directory '/dev/shm': File exists
+read-only file system detected...done
+mkdir: can't create directory '/run/': Read-only file system
+Starting network: /etc/init.d/S40network: line 31: /sbin/ifup: not found
+FAIL
+ifconfig: invalid hw-addr 00:
+Starting telnetd: udhcpc: SIOCGIFINDEX: No such device
+OK
+enable android usb
+insmod: can't insert '/lib/modules/4.9.191/sunxi_usb_udc.ko': No such file or directory
+insmod: can't insert '/lib/modules/4.9.191/sunxi_usbc.ko': No such file or directory
+sh: write error: No such device
+starting pid 913, tty '/dev/console': '-/bin/login'
+(none) login:

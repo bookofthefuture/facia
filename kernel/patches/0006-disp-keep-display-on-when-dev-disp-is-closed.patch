@@ -1,0 +1,20 @@
+diff --git a/drivers/video/fbdev/sunxi/disp2/disp/dev_disp.c b/drivers/video/fbdev/sunxi/disp2/disp/dev_disp.c
+index e5814fe13..1d4ccafc3 100644
+--- a/drivers/video/fbdev/sunxi/disp2/disp/dev_disp.c
++++ b/drivers/video/fbdev/sunxi/disp2/disp/dev_disp.c
+@@ -2596,7 +2596,14 @@ int disp_open(struct inode *inode, struct file *file)
+ int disp_release(struct inode *inode, struct file *file)
+ {
+ 
+-#ifndef CONFIG_DISP2_SUNXI_SATA_TEST
++/*
++ * gt-display: closing /dev/disp used to disable every layer and switch the screen off (the
++ * vendor's single display app held it open for good). Here several programs open and close it
++ * (facia-dash's tools, facia-aa, cedar-play, disp-layers), and each close blanked the screen and stopped
++ * the display interrupts, after which per-frame video mappings were never released and the
++ * IOMMU address space ran out. Closing now leaves the display as it is.
++ */
++#if 0
+ 	int num_screens = 0, i = 0, j = 0;
+ 	struct disp_manager *mgr = NULL;
+ 

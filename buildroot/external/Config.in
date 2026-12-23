@@ -1,0 +1,2 @@
+source "$BR2_EXTERNAL_FACIA_PATH/package/libcedarc/Config.in"
+source "$BR2_EXTERNAL_FACIA_PATH/package/aasdk/Config.in"

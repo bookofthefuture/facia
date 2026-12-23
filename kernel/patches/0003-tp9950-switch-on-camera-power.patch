@@ -1,0 +1,77 @@
+--- a/drivers/media/platform/sunxi-vin/modules/sensor/tp9950.c
++++ b/drivers/media/platform/sunxi-vin/modules/sensor/tp9950.c
+@@ -31,6 +31,49 @@
+ 
+ static int detect_ready;	/* gt-display: detect device fully set up */
+ 
++/*
++ * gt-display: power for the analogue camera. The F900CAN device tree has
++ * ahd_detect { gpio_power = PH15 } and no detect pin. The SDK detect code only
++ * looks for "tp9950_detect" and needs a detect pin as well, so it never powers
++ * the camera. Stock's driver does. Switch it on here, independent of detect.
++ */
++#include <linux/of_gpio.h>
++static int cam_power_gpio = -1;
++static int cam_power_level = 1;
++module_param(cam_power_level, int, 0444);
++MODULE_PARM_DESC(cam_power_level, "PH15 level that switches the camera on (default 1)");
++
++static void tp9950_cam_power_on(void)
++{
++	struct device_node *np = of_find_node_by_name(NULL, "ahd_detect");
++	int gpio;
++
++	if (!np)
++		np = of_find_node_by_name(NULL, "tp9950_detect");
++	if (!np) {
++		pr_info("tp9950: no ahd_detect node, camera power not switched\n");
++		return;
++	}
++	gpio = of_get_named_gpio(np, "gpio_power", 0);
++	of_node_put(np);
++	if (!gpio_is_valid(gpio) || gpio_request(gpio, "tp9950-cam-power")) {
++		pr_err("tp9950: camera power gpio %d unavailable\n", gpio);
++		return;
++	}
++	gpio_direction_output(gpio, cam_power_level);
++	cam_power_gpio = gpio;
++	pr_info("tp9950: camera power on (gpio %d, level %d)\n", gpio, cam_power_level);
++}
++
++static void tp9950_cam_power_off(void)
++{
++	if (cam_power_gpio < 0)
++		return;
++	gpio_direction_output(cam_power_gpio, !cam_power_level);
++	gpio_free(cam_power_gpio);
++	cam_power_gpio = -1;
++}
++
+ #define MCLK              (27*1000*1000)
+ #define CLK_POL           V4L2_MBUS_PCLK_SAMPLE_FALLING
+ #define V4L2_IDENT_SENSOR 0x5028
+@@ -1039,6 +1082,8 @@
+ 	info->win_size_num = N_WIN_SIZES;
+ 	info->sensor_field = V4L2_FIELD_NONE;
+ 
++	tp9950_cam_power_on();	/* gt-display */
++
+ #if SENSOR_DETECT_KTHREAD
+ 	alloc_chrdev_region(&sensor_indetect.devno, 0, 1, "csi");
+ 	sensor_indetect.cdev = cdev_alloc();
+@@ -1114,6 +1159,7 @@
+ 	struct v4l2_subdev *sd;
+ 
+ 	sd = cci_dev_remove_helper(client, &cci_drv);
++	tp9950_cam_power_off();	/* gt-display */
+ 
+ #if SENSOR_DETECT_KTHREAD
+ 	if (!detect_ready)	/* gt-display: probe already undid all of this */
+@@ -1139,6 +1185,7 @@
+ 	struct v4l2_subdev *sd;
+ 
+ 	sd = cci_dev_remove_helper(client, &cci_drv);
++	tp9950_cam_power_off();	/* gt-display */
+ 
+ #if SENSOR_DETECT_KTHREAD
+ 	if (!detect_ready)	/* gt-display: probe already undid all of this */

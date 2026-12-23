@@ -1,0 +1,9 @@
+#!/bin/sh
+# Load the camera stack in stock order, then list what appeared.
+# p1_mipi = rear road-facing camera (MIPI ribbon) -> /dev/video0; tp9950 = decoder for the external
+# analogue reversing camera (switches its power on PH15) -> /dev/video8.
+for m in videobuf2-core videobuf2-memops videobuf2-dma-contig videobuf2-v4l2 vin_io p1_mipi tp9950 "$@" vin_v4l2; do
+	echo "insmod $m"; insmod /lib/modules/extra/$m.ko || echo "!! $m failed"
+done
+ls -l /dev/video* /dev/v4l-subdev* 2>/dev/null
+dmesg | grep -iE "vin|p1_mipi|tp9950|sensor" | tail -40

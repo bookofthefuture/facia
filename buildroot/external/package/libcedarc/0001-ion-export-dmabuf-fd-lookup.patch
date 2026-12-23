@@ -1,0 +1,40 @@
+ionAlloc: export a lookup from a buffer address to its dma-buf fd
+
+Decoded pictures come back with nBufFd unset (0) on this tree, but the display engine
+takes buffers by dma-buf fd only (its IOMMU is on). The allocator already keeps each
+buffer's fd; this lets the caller find it, with the address's offset in the buffer.
+
+--- a/memory/ionMemory/ionAlloc.c	2026-12-20 21:38:00.660158841 +0000
++++ b/memory/ionMemory/ionAlloc.c	2026-12-20 21:38:00.689257652 +0000
+@@ -558,6 +558,31 @@
+     return ;
+ }
+ 
++/* gt-display: the dma-buf fd of the ION buffer holding pbuf, and pbuf's offset in it.
++ * Returns -1 if pbuf isn't in a buffer we allocated. The fd stays owned by the allocator. */
++int ion_alloc_get_dmabuf_fd(void *pbuf, unsigned int *offset)
++{
++    unsigned long addr_vir = (unsigned long)pbuf;
++    buffer_node *tmp;
++    int fd = -1;
++
++    if (pbuf == NULL || g_alloc_context == NULL)
++        return -1;
++    pthread_mutex_lock(&g_mutex_alloc);
++    aw_mem_list_for_each_entry(tmp, &g_alloc_context->list, i_list)
++    {
++        if (addr_vir >= tmp->vir && addr_vir < tmp->vir + tmp->size)
++        {
++            fd = tmp->fd_data.aw_fd;
++            if (offset)
++                *offset = (unsigned int)(addr_vir - tmp->vir);
++            break;
++        }
++    }
++    pthread_mutex_unlock(&g_mutex_alloc);
++    return fd;
++}
++
+ void* ion_alloc_vir2phy_cpu(void * pbuf)
+ {
+     int flag = 0;

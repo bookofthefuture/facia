@@ -1,0 +1,100 @@
+VERSION "facia-ev 2026-12-20"
+
+NS_ :
+
+BS_:
+
+BU_: VCU BMS HEATER HEATCTL ISA
+
+CM_ "Example EV CAN bus (500 kbit/s), the one Facia was developed on: ZombieVerter VCU, BMW PHEV BMS, Outlander heater, ISA shunt. Written from the source code of bookofthefuture/zombieverter v2.42A, bookofthefuture/BMWPhevBMS-ESP32 (efa1009), bookofthefuture/OutlanderHeaterControl (81115cd) and the openinverter Outlander heater wiki. Not yet checked against a capture of the car: see docs/can/README.md. Cell module frames 0x100-0x18F are decoded in code (zcan), not here.";
+
+BO_ 849 BMS_Limits: 8 BMS
+ SG_ ChargeVoltageLimit : 0|16@1+ (0.1,0) [0|6553.5] "V" VCU
+ SG_ ChargeCurrentLimit : 16|16@1- (0.1,0) [-3276.8|3276.7] "A" VCU
+ SG_ DischargeCurrentLimit : 32|16@1- (0.1,0) [-3276.8|3276.7] "A" VCU
+ SG_ DischargeVoltageLimit : 48|16@1+ (0.1,0) [0|6553.5] "V" VCU
+
+BO_ 853 BMS_SOC: 8 BMS
+ SG_ SOC : 0|16@1+ (1,0) [0|100] "%" VCU
+ SG_ SOH : 16|16@1+ (1,0) [0|100] "%" VCU
+ SG_ SOC_x10 : 32|16@1+ (0.1,0) [0|100] "%" VCU
+ SG_ BMS_Status : 48|16@1+ (1,0) [0|5] "" VCU
+
+BO_ 854 BMS_Battery: 8 BMS
+ SG_ PackVoltage : 0|16@1+ (0.01,0) [0|655.35] "V" VCU
+ SG_ PackCurrent : 16|16@1- (0.1,0) [-3276.8|3276.7] "A" VCU
+ SG_ AvgTemperature : 32|16@1- (0.1,0) [-3276.8|3276.7] "degC" VCU
+ SG_ AvgCellVoltage : 48|16@1+ (1,0) [0|65535] "mV" VCU
+
+BO_ 858 BMS_AlarmWarning: 8 BMS
+ SG_ Alarm_OverVoltage : 2|1@1+ (1,0) [0|1] "" VCU
+ SG_ Alarm_UnderVoltage : 4|1@1+ (1,0) [0|1] "" VCU
+ SG_ Alarm_OverTemp : 6|1@1+ (1,0) [0|1] "" VCU
+ SG_ Alarm_UnderTemp : 8|1@1+ (1,0) [0|1] "" VCU
+ SG_ Alarm_CellGap : 24|1@1+ (1,0) [0|1] "" VCU
+ SG_ Warn_OverVoltage : 34|1@1+ (1,0) [0|1] "" VCU
+ SG_ Warn_UnderVoltage : 36|1@1+ (1,0) [0|1] "" VCU
+ SG_ Warn_OverTemp : 38|1@1+ (1,0) [0|1] "" VCU
+ SG_ Warn_UnderTemp : 40|1@1+ (1,0) [0|1] "" VCU
+
+BO_ 882 BMS_Info: 8 BMS
+ SG_ NumModules : 0|16@1+ (1,0) [0|65535] "" VCU
+
+BO_ 883 BMS_CellExtremes: 8 BMS
+ SG_ MinCellVoltage : 0|16@1+ (1,0) [0|65535] "mV" VCU
+ SG_ MaxCellVoltage : 16|16@1+ (1,0) [0|65535] "mV" VCU
+ SG_ MinTemperature : 32|16@1+ (1,-273) [-273|65262] "degC" VCU
+ SG_ MaxTemperature : 48|16@1+ (1,-273) [-273|65262] "degC" VCU
+
+BO_ 889 BMS_Capacity: 4 BMS
+ SG_ InstalledCapacity : 0|16@1+ (1,0) [0|65535] "Ah" VCU
+ SG_ AhUsed : 16|16@1+ (1,0) [0|65535] "Ah" VCU
+
+BO_ 929 VCU_State: 8 VCU
+ SG_ OpMode : 0|8@1+ (1,0) [0|6] "" BMS
+ SG_ ChargeType : 8|8@1+ (1,0) [0|2] "" BMS
+
+BO_ 509 HeaterCtl_Request: 8 HEATCTL
+ SG_ HeatReq : 0|8@1+ (1,0) [0|1] "" VCU
+ SG_ PotValue : 8|16@1+ (1,0) [0|4095] "" VCU
+
+BO_ 392 Heater_Command: 8 VCU
+ SG_ Cmd0 : 0|8@1+ (1,0) [0|255] "" HEATER
+ SG_ Power : 16|8@1+ (1,0) [0|255] "" HEATER
+
+BO_ 920 Heater_Status: 8 HEATER
+ SG_ Ready : 0|8@1+ (1,0) [0|1] "" VCU
+ SG_ InletTemp : 24|8@1+ (1,-40) [-40|215] "degC" VCU
+ SG_ OutletTemp : 32|8@1+ (1,-40) [-40|215] "degC" VCU
+ SG_ Heating : 40|8@1+ (1,0) [0|255] "" VCU
+ SG_ HVStatus : 48|8@1+ (1,0) [0|255] "" VCU
+
+BO_ 645 Outlander_HVStatus: 8 VCU
+ SG_ Byte2 : 16|8@1+ (1,0) [0|255] "" HEATER
+
+BO_ 1313 ISA_Current: 8 ISA
+ SG_ Current : 16|32@1- (0.001,0) [-2147483.648|2147483.647] "A" VCU
+BO_ 1314 ISA_Voltage1: 8 ISA
+ SG_ Voltage1 : 16|32@1- (0.001,0) [-2147483.648|2147483.647] "V" VCU
+BO_ 1315 ISA_Voltage2: 8 ISA
+ SG_ Voltage2 : 16|32@1- (0.001,0) [-2147483.648|2147483.647] "V" VCU
+BO_ 1316 ISA_Voltage3: 8 ISA
+ SG_ Voltage3 : 16|32@1- (0.001,0) [-2147483.648|2147483.647] "V" VCU
+BO_ 1317 ISA_Temperature: 8 ISA
+ SG_ Temperature : 16|32@1- (0.1,0) [-214748364.8|214748364.7] "degC" VCU
+BO_ 1318 ISA_Power: 8 ISA
+ SG_ Power : 16|32@1- (0.001,0) [-2147483.648|2147483.647] "kW" VCU
+BO_ 1319 ISA_Charge: 8 ISA
+ SG_ Charge : 16|32@1- (0.000277778,0) [-596523|596523] "Ah" VCU
+BO_ 1320 ISA_Energy: 8 ISA
+ SG_ Energy : 16|32@1- (0.001,0) [-2147483.648|2147483.647] "kWh" VCU
+
+VAL_ 853 BMS_Status 0 "Boot" 1 "Ready" 2 "Drive" 3 "Charge" 4 "Precharge" 5 "Error" ;
+VAL_ 929 OpMode 0 "Off" 1 "Run" 2 "Precharge" 3 "PchFail" 4 "Charge" 5 "Preheat" 6 "12VMaintain" ;
+VAL_ 929 ChargeType 0 "Off" 1 "AC" 2 "DCFC" ;
+VAL_ 509 HeatReq 0 "Off" 1 "On" ;
+VAL_ 392 Power 50 "Low_1.4kW" 162 "High_3.5kW" ;
+VAL_ 920 Ready 0 "Not_ready" 1 "Ready" ;
+VAL_ 920 HVStatus 0 "HV_present" 9 "No_HV" ;
+VAL_ 920 Heating 0 "Off" 64 "Heating" ;
+VAL_ 645 Byte2 182 "Charge_B6" 20 "Run_14" ;

@@ -1,0 +1,1 @@
+cd /sys/class/sunxi_dump; echo 0x05900024 > dump; a=$(cat dump); base=$(( a << 2 )); printf "ISPBLOCK-BASE 0x%08x\n" $base; echo REGDUMP-BEGIN; o=0; while [ $o -lt 30464 ]; do s=$(( base + o )); e=$(( s + 1020 )); printf "0x%08x,0x%08x\n" $s $e > dump; cat dump; o=$(( o + 1024 )); done; echo REGDUMP-END; cd /

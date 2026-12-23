@@ -1,0 +1,23 @@
+#!/bin/sh
+# can-up [TTY] [BITRATE-CODE]: bring up can0 from an SLCAN adapter (FYSETC UCAN with SLCAN firmware).
+#   TTY default: the first /dev/ttyACM* ; BITRATE-CODE default 6 = 500 kbit/s (0=10k 1=20k 2=50k 3=100k 4=125k
+#   5=250k 6=500k 7=800k 8=1M). See docs/can/README.md.
+# can-up sim: start zcan-sim (simulated ZombieVerter + Tom's bus) on vcan0 instead, for testing.
+if [ "$1" = sim ]; then
+	ip link show vcan0 >/dev/null 2>&1 || { ip link add dev vcan0 type vcan && ip link set vcan0 up; }
+	killall zcan-sim 2>/dev/null
+	zcan-sim -i vcan0 /usr/share/zcan/zombie-2.42A.json >/tmp/zcan-sim.log 2>&1 &
+	echo "zcan-sim running on vcan0 (log /tmp/zcan-sim.log). Use: ZCAN_IF=vcan0 zcan info"
+	exit 0
+fi
+tty=${1:-$(ls /dev/ttyACM* 2>/dev/null | head -n 1)}
+rate=${2:-6}
+if [ -z "$tty" ] || [ ! -c "$tty" ]; then
+	echo "can-up: no SLCAN adapter (/dev/ttyACM*). Is the UCAN plugged in? dmesg | tail" >&2
+	exit 1
+fi
+killall slcand 2>/dev/null
+ip link set can0 down 2>/dev/null
+slcand -o -c -s"$rate" -S 3000000 "$tty" can0 || exit 1
+sleep 1
+ip link set can0 txqueuelen 100 up && echo "can0 up on $tty (bitrate code $rate)"

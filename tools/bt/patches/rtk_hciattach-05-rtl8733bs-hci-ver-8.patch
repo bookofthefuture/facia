@@ -1,0 +1,28 @@
+diff -ru a/hciattach_rtk.c b/hciattach_rtk.c
+--- a/hciattach_rtk.c	2026-12-20 20:24:39.475120988 +0000
++++ b/hciattach_rtk.c	2026-12-20 20:24:39.503001237 +0000
+@@ -1789,8 +1789,9 @@
+ 		} else if (rtb_cfg.hci_ver == 0x06 &&
+ 			 rtb_cfg.hci_rev == 0x000b) {
+ 			rtb_cfg.chip_type = CHIP_8723BS;
+-		} else if (rtb_cfg.hci_ver == 0x0b &&
++		} else if ((rtb_cfg.hci_ver == 0x0b || rtb_cfg.hci_ver == 0x08) &&
+ 			 rtb_cfg.hci_rev == 0x000f) {
++			/* gt-display: F900CAN's RTL8733BS reports HCI version 8 from ROM v2 */
+ 			rtb_cfg.chip_type = CHIP_8733BS;
+ 		} else {
+ 			RS_ERR("H4: unknown chip");
+diff -ru a/rtb_fwc.c b/rtb_fwc.c
+--- a/rtb_fwc.c	2026-12-20 20:24:39.475395699 +0000
++++ b/rtb_fwc.c	2026-12-20 20:24:39.503118951 +0000
+@@ -227,6 +227,10 @@
+ 	{ RTL_FW_MATCH_CHIP_TYPE | RTL_FW_MATCH_HCI_VER | RTL_FW_MATCH_HCI_REV, CHIP_8733BS,
+ 		ROM_LMP_8723b, ROM_LMP_8723b, 11, 0x000f,
+ 		"rtl8733bs_fw", "rtl8733bs_config", "RTL8733BS"},
++	/* gt-display: RTL8733BS reporting HCI version 8 (F900CAN, ROM v2) */
++	{ RTL_FW_MATCH_CHIP_TYPE | RTL_FW_MATCH_HCI_VER | RTL_FW_MATCH_HCI_REV, CHIP_8733BS,
++		ROM_LMP_8723b, ROM_LMP_8723b, 8, 0x000f,
++		"rtl8733bs_fw", "rtl8733bs_config", "RTL8733BS"},
+ 	/* add entries here*/
+ 
+ 	{ 0, 0, 0, ROM_LMP_NONE, 0, 0, "rtl_none_fw", "rtl_none_config", "NONE"}

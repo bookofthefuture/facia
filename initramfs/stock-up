@@ -1,0 +1,85 @@
+#!/bin/sh
+# stock-up: run the stock firmware's programs (cdr, lylinkapp, gocsdk, hostapd...) on our
+# kernel, for testing, from the stock rootfs image on the SD card.
+#
+#   stock-up            mount the stock rootfs at /stock and load the drivers it expects
+#   stock-up cdr        ...and start stock's launcher/dashcam/projection app (log: /stock/tmp/cdr.log)
+#   stock-up sh         ...and open a shell inside it
+#   stock-up stop       kill the stock programs
+#
+# Read-only: the rootfs is a squashfs, /tmp inside is RAM, and the kernel keeps the SPI
+# flash read-only unless booted with spi_nor_writable=1. Nothing persists across reboots.
+S=/stock
+IMG=/mnt/sd/stock-rootfs.squashfs
+X=/lib/modules/extra
+PATH=/sbin:/usr/sbin:/bin:/usr/bin
+
+load() { grep -q "^$(echo $1 | tr - _) " /proc/modules || insmod "$X/$1.ko" $2 || echo "stock-up: $1 failed"; }
+
+setup() {
+	# Drivers stock loads (S00mpp, etc/modules.d), in its order.
+	for m in videobuf2-core videobuf2-memops videobuf2-dma-contig videobuf2-v4l2 \
+		vin_io p1_mipi tp9950 vin_v4l2 gsensor gpio_detection amux g2d_sunxi; do
+		load $m
+	done
+	# Without a country, 5 GHz is no-initiate-radiation and hostapd can't start the
+	# channel-36 access point wireless Android Auto uses.
+	load 8733bs rtw_country_code=GB
+
+	if ! mountpoint -q $S; then
+		mkdir -p $S
+		mount -t squashfs -o ro,loop $IMG $S || exit 1
+	fi
+	for d in proc sys dev; do mountpoint -q $S/$d || mount --bind /$d $S/$d; done
+	mountpoint -q $S/dev/pts || mount --bind /dev/pts $S/dev/pts
+	mountpoint -q $S/tmp || mount -t tmpfs -o size=32m tmpfs $S/tmp
+	# /var -> /tmp in the stock rootfs.
+	mkdir -p $S/tmp/run/hostapd $S/tmp/run/wpa_supplicant $S/tmp/lock $S/tmp/log
+	touch $S/tmp/run/udhcpd.leases
+	shadow_flash
+}
+
+# Stock programs open the flash read-write (cdr quits if /dev/mtd0 won't open O_RDWR).
+# Give them RAM copies instead: each partition is copied to /tmp/flash, attached as an
+# MTD device with block2mtd, and bind-mounted over /stock/dev/mtdN and mtdblockN. Writes
+# land in RAM; the real flash stays read-only. (rootfs, mtd3, isn't needed: it's the
+# squashfs on the SD card.)
+shadow_flash() {
+	load block2mtd
+	mkdir -p /tmp/flash
+	for n in 0 1 2 4 5; do
+		[ -c /dev/mtd${n}ro ] || continue
+		grep -q " $S/dev/mtd$n " /proc/mounts && continue
+		cat /dev/mtd${n}ro > /tmp/flash/mtd$n.img
+		lo=$(losetup -f) && losetup $lo /tmp/flash/mtd$n.img || { echo "stock-up: no loop for mtd$n"; continue; }
+		size=$(cat /sys/class/mtd/mtd$n/size)
+		old=$(cd /sys/class/mtd && ls -d mtd[0-9]* | sort)
+		echo "$lo,65536" > /sys/module/block2mtd/parameters/block2mtd
+		# The new device, by size: sunxipart may find the partition table inside the
+		# U-Boot copy and split it, leaving the master hidden and the first part full size.
+		m=
+		for d in $(cd /sys/class/mtd && ls -d mtd[0-9]* | sort); do
+			echo "$old" | grep -qx "$d" && continue
+			[ "$(cat /sys/class/mtd/$d/size)" = "$size" ] && { m=$d; break; }
+		done
+		[ -n "$m" ] || { echo "stock-up: block2mtd for mtd$n failed"; continue; }
+		mount --bind /dev/$m $S/dev/mtd$n
+		mount --bind /dev/mtdblock${m#mtd} $S/dev/mtdblock$n
+		echo "stock-up: mtd$n -> RAM copy ($m)"
+	done
+}
+
+in_stock() { chroot $S /bin/sh -c "export PATH=/usr/sbin:/usr/bin:/sbin:/bin; cd /; $*"; }
+
+case "$1" in
+"")	setup ;;
+cdr)	setup
+	pgrep -f /usr/bin/cdr >/dev/null && { echo "stock-up: cdr already running"; exit 0; }
+	in_stock "/usr/bin/cdr > /tmp/cdr.log 2>&1 &"
+	echo "stock-up: cdr started, log in $S/tmp/cdr.log" ;;
+sh)	setup; chroot $S /bin/sh -l ;;
+stop)	for p in cdr lylinkapp gocsdk hostapd wpa_supplicant mdnsd dnsmasq udhcpd; do
+		killall $p 2>/dev/null
+	done ;;
+*)	echo "usage: stock-up [cdr|sh|stop]"; exit 1 ;;
+esac

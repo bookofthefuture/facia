@@ -1,0 +1,174 @@
+#!/bin/sh
+# media-up: the music library. Mounts USB drives (sticks, SSDs) read-only as they come and go, and
+# runs a UPnP/DLNA server (MiniDLNA, named after the brand) over them while any is mounted, for a phone app to
+# browse and play over the unit's Wi-Fi (and the home Wi-Fi, if joined).
+#
+# Read-only: the car cuts the power without warning, and a drive that is never written survives that.
+# Drives are mounted in the userland at /run/media/<device> (/facia/run/media here); FAT and ext4 by the
+# kernel, exFAT through FUSE (mount.exfat-fuse in the userland).
+# The server's database and album-art cache are kept on the card (/mnt/sd/minidlna), so a large
+# library is scanned once, and again only when a drive changes (another stick, or music added).
+#
+# It also keeps facia-music running: the player behind facia-dash's Music screen, which plays the drives
+# through facia-aa's mixer (tools/music/facia-music.c).
+# facia-up's watcher runs this every few seconds; it does nothing when nothing has changed.
+# media-up stop: stop the server and unmount every drive. media-up mount DEV: mount one by hand.
+G=/facia
+M=$G/run/media
+DB=/mnt/sd/minidlna
+LOG=/tmp/facia-up.log
+log() { echo "$(date +%T) media: $*" >> $LOG; }
+in_gt() { chroot $G /bin/sh -c "export PATH=/usr/sbin:/usr/bin:/sbin:/bin; $*"; }
+running() { pgrep -f "minidlnad -f /tmp/minidlna.conf" >/dev/null; }
+
+server_stop() {
+	running || return 0
+	pkill -f "minidlnad -f /tmp/minidlna.conf"
+	for i in 1 2 3 4 5 6 7 8 9 10; do running || break; sleep 0.5; done	# a scan takes a moment to stop
+	running && pkill -9 -f "minidlnad -f /tmp/minidlna.conf" && sleep 0.5
+	rm -f $G/tmp/minidlna.pid
+	log "server stopped"
+}
+
+server_start() {
+	[ -x $G/usr/sbin/minidlnad ] || return 0	# a build without music (FACIA_MUSIC=0) has no server
+	mkdir -p $DB $G/tmp/media-db	# (not /var/cache: a link into /tmp in the userland)
+	grep -q " $G/tmp/media-db " /proc/mounts || mount --bind $DB $G/tmp/media-db
+	ifs=wlan0
+	[ -e /sys/class/net/wlan1 ] && [ -f /tmp/home-wifi.ip ] && ifs=wlan0,wlan1
+	cat > $G/tmp/minidlna.conf <<EOF
+friendly_name=$(sed -n 's/^[[:space:]]*name[[:space:]]*=[[:space:]]*//p' /mnt/sd/brand/brand.conf 2>/dev/null | tail -1 | grep . || echo Facia)
+model_name=Facia media library
+media_dir=A,/run/media
+db_dir=/tmp/media-db
+log_dir=/tmp
+log_level=general,artwork,database,inotify,scanner,metadata,http,ssdp,tivo=warn
+network_interface=$ifs
+port=8200
+# read-only drives: nothing changes while mounted (and this kernel has no inotify)
+inotify=no
+album_art_names=Cover.jpg/cover.jpg/AlbumArtSmall.jpg/albumartsmall.jpg/AlbumArt.jpg/albumart.jpg/Album.jpg/album.jpg/Folder.jpg/folder.jpg/Thumb.jpg/thumb.jpg/front.jpg/Front.jpg
+strict_dlna=no
+notify_interval=60
+root_container=M
+EOF
+	# MiniDLNA's own rescan (-r) misses a drive mounted since the last scan, so: a full scan (-R)
+	# whenever the drives differ from last time (each one's ID and space used: adding music changes
+	# that), else the saved database as it is. The same stick at every boot isn't scanned again.
+	sig=$(for m in $(awk -v p="$M/" 'index($2, p) == 1 { print $2 }' /proc/mounts | sort); do
+		d=${m##*/}
+		echo "$(blkid /dev/$d 2>/dev/null | sed -n 's/.* UUID="\([^"]*\)".*/\1/p') $(df -k $m | awk 'NR == 2 { print $3 }')"
+	done)
+	if [ -f $DB/files.db ] && [ "$sig" = "$(cat $DB/drives 2>/dev/null)" ]; then
+		how=
+	else
+		how=-R
+		log "scanning the library (new or changed drive): this may take a while"
+	fi
+	echo "$sig" > $DB/drives
+	in_gt "minidlnad -f /tmp/minidlna.conf -P /tmp/minidlna.pid $how" >> $LOG 2>&1
+	sleep 2
+	if ! running; then
+		# a database left damaged by a power cut: start again from nothing
+		log "server didn't start: rebuilding its database"
+		rm -rf $DB/files.db $DB/art_cache
+		in_gt "minidlnad -f /tmp/minidlna.conf -P /tmp/minidlna.pid -R" >> $LOG 2>&1
+		sleep 2
+	fi
+	running && log "server up on $ifs (port 8200)" || log "server failed: see /facia/tmp/minidlna.log"
+}
+
+# the USB drives' partitions (or the whole drive, if it has none)
+drives() {
+	for b in /sys/class/block/sd*; do
+		[ -e "$b" ] || continue
+		n=${b##*/}
+		case $n in
+		*[0-9]) echo $n ;;
+		*) ls -d $b/${n}[0-9]* >/dev/null 2>&1 || echo $n ;;	# no partitions: the drive itself
+		esac
+	done
+}
+
+mount_one() {
+	d=$1
+	t=$(blkid /dev/$d 2>/dev/null | sed -n 's/.* TYPE="\([^"]*\)".*/\1/p')
+	mkdir -p $M/$d
+	case "$t" in
+	vfat) mount -t vfat -o ro,utf8,shortname=mixed /dev/$d $M/$d ;;
+	ext2|ext3|ext4) mount -t $t -o ro /dev/$d $M/$d ;;
+	exfat) in_gt "mount.exfat-fuse -o ro /dev/$d /run/media/$d" >/dev/null 2>&1 ;;
+	ntfs) log "$d: NTFS isn't supported: use FAT32, exFAT or ext4"; rmdir $M/$d; return 1 ;;
+	*) log "$d: no file system recognised (${t:-none})"; rmdir $M/$d; return 1 ;;
+	esac
+	if grep -q " $M/$d " /proc/mounts; then
+		log "$d ($t) mounted at /run/media/$d"
+	else
+		log "$d ($t): mount failed"
+		rmdir $M/$d 2>/dev/null
+		return 1
+	fi
+}
+
+case "$1" in
+mount)	# media-up mount DEV: mount one more device by hand (e.g. loop0, for testing); kept until it goes
+	mountpoint -q $G/run || exit 1
+	mkdir -p $M
+	mount_one "$2" || exit 1
+	date +%s > /tmp/media.started; server_stop; server_start
+	exit 0
+	;;
+stop)
+	pkill -x facia-music
+	server_stop
+	for m in $(awk -v p="$M/" 'index($2, p) == 1 { print $2 }' /proc/mounts); do umount -l $m; rmdir $m; done
+	while grep -q " $G/tmp/media-db " /proc/mounts; do umount $G/tmp/media-db || break; done
+	exit 0
+	;;
+esac
+
+mountpoint -q $G/run || exit 0	# no userland yet
+
+# The player (facia-music, for facia-dash's Music screen) reads the server's database and keeps its queue
+# beside it, so the database folder is bound first. It runs with or without a drive.
+mkdir -p $DB $G/tmp/media-db
+grep -q " $G/tmp/media-db " /proc/mounts || mount --bind $DB $G/tmp/media-db
+[ -f $DB/gt-music.state ] && [ ! -f $DB/facia-music.state ] && mv $DB/gt-music.state $DB/facia-music.state	# renamed 2026-12-23
+if [ -x $G/usr/bin/facia-music ] && ! pgrep -x facia-music >/dev/null; then
+	log "player started"
+	in_gt "facia-music >> /tmp/facia-music.log 2>&1 &"
+fi
+mkdir -p $M
+changed=
+# gone: drives unplugged (lazy unmount: the server may still have files open)
+for m in $(awk -v p="$M/" 'index($2, p) == 1 { print $2 }' /proc/mounts); do
+	d=${m##*/}
+	if [ ! -e /sys/class/block/$d ]; then
+		umount -l $m 2>/dev/null
+		rmdir $m 2>/dev/null
+		log "$d removed"
+		changed=1
+	fi
+done
+# new: drives plugged in (one try each: a failed drive is remembered until it is unplugged)
+for d in $(drives); do
+	grep -q " $M/$d " /proc/mounts && continue
+	[ -f /tmp/media.failed.$d ] && continue
+	if mount_one $d; then changed=1; else touch /tmp/media.failed.$d; fi
+done
+for f in /tmp/media.failed.*; do
+	[ -e "$f" ] && [ ! -e /sys/class/block/${f##*.} ] && rm -f "$f"
+done
+
+have=$(awk -v p="$M/" 'index($2, p) == 1' /proc/mounts | wc -l)
+if [ "$have" -eq 0 ]; then
+	server_stop
+elif [ -n "$changed" ] ||
+     { ! running && [ $(( $(date +%s) - $(cat /tmp/media.started 2>/dev/null || echo 0) )) -ge 60 ]; }; then
+	# inotify doesn't see a new mount: restart the server so it scans the new drive
+	# (and a server that stopped by itself is tried again at most once a minute)
+	date +%s > /tmp/media.started
+	server_stop
+	server_start
+fi
+exit 0

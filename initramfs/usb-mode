@@ -1,0 +1,89 @@
+#!/bin/sh
+# usb-mode [device|host]: what the single USB-C port does. With no argument, prints the current mode.
+#
+#   device  the board is a USB device to the PC: an Ethernet link (CDC ECM; board 192.168.7.2, PC 192.168.7.1),
+#           with telnet on port 23 and an HTTP server for files on 80. (The sunxi controller has too few endpoints
+#           for a serial function as well: adding ACM makes ECM fail to bind with -19.)
+#           For development, with the board cabled straight to the PC.
+#   host    the board is the USB host: UCAN, DAC or DDC, GPS, SSD and phone, through a powered hub. For the car.
+#
+# The choice is kept in /mnt/sd/usb-mode and applied at boot (default: device).
+G=/sys/kernel/config/usb_gadget/facia
+SAVE=/mnt/sd/usb-mode
+IP=192.168.7.2
+
+role_file() { find /sys/devices/platform -name otg_role 2>/dev/null | head -n 1; }
+
+gadget_up() {
+	mountpoint -q /sys/kernel/config || mount -t configfs none /sys/kernel/config
+	if [ ! -d $G ]; then
+		mkdir -p $G/strings/0x409 $G/configs/c.1/strings/0x409 || return 1
+		echo 0x1d6b > $G/idVendor	# Linux Foundation
+		echo 0x0104 > $G/idProduct	# Multifunction Composite Gadget
+		echo 0x0100 > $G/bcdDevice
+		echo 0xEF > $G/bDeviceClass	# miscellaneous / IAD, so hosts bind ACM and ECM separately
+		echo 0x02 > $G/bDeviceSubClass
+		echo 0x01 > $G/bDeviceProtocol
+		echo "Facia" > $G/strings/0x409/manufacturer
+		echo "Facia" > $G/strings/0x409/product
+		echo "f900can" > $G/strings/0x409/serialnumber
+		echo "ethernet" > $G/configs/c.1/strings/0x409/configuration
+		echo 250 > $G/configs/c.1/MaxPower
+		mkdir -p $G/functions/ecm.usb0
+		# Fixed MACs, so the PC sees the same interface every time
+		echo 02:47:54:00:00:01 > $G/functions/ecm.usb0/host_addr
+		echo 02:47:54:00:00:02 > $G/functions/ecm.usb0/dev_addr
+		ln -s $G/functions/ecm.usb0 $G/configs/c.1/
+	fi
+	udc=$(ls /sys/class/udc 2>/dev/null | head -n 1)
+	[ -n "$udc" ] || { echo "usb-mode: no USB device controller" >&2; return 1; }
+	[ -n "$(cat $G/UDC)" ] || echo "$udc" > $G/UDC	# configfs files always look 4096 bytes long: test the content
+	sleep 1
+	ifconfig usb0 $IP netmask 255.255.255.0 up
+	# Services on the USB link (they keep running if the mode changes; harmless without the link)
+	pgrep telnetd >/dev/null || remote-shell apply	# USB only, unless switched on for Wi-Fi
+	# the card's files, on the USB link only (they include the Android Auto key)
+	pgrep -f "httpd -p $IP:80 -h /mnt/sd" >/dev/null || { mountpoint -q /mnt/sd && httpd -p $IP:80 -h /mnt/sd; }
+	echo "usb-mode: device (ethernet $IP: telnet, http)"
+}
+
+gadget_down() {
+	[ -n "$(cat $G/UDC 2>/dev/null)" ] && echo "" > $G/UDC
+}
+
+case "$1" in
+"")
+	r=$(role_file)
+	echo "role: $(cat "$r" 2>/dev/null)   saved: $(cat $SAVE 2>/dev/null || echo 'device (default)')"
+	;;
+device)
+	r=$(role_file)
+	[ -n "$r" ] && echo usb_device > "$r"
+	sleep 1
+	gadget_up
+	mountpoint -q /mnt/sd && echo device > $SAVE
+	;;
+host)
+	gadget_down
+	r=$(role_file)
+	[ -n "$r" ] && echo usb_host > "$r"
+	mountpoint -q /mnt/sd && echo host > $SAVE
+	echo "usb-mode: host (plug in the powered hub)"
+	;;
+boot)	# from rdinit: apply the saved mode, without rewriting it
+	m=$(cat $SAVE 2>/dev/null || echo device)
+	r=$(role_file)
+	if [ "$m" = host ]; then
+		[ -n "$r" ] && echo usb_host > "$r"
+		echo "usb-mode: host"
+	else
+		[ -n "$r" ] && echo usb_device > "$r"
+		sleep 1
+		gadget_up
+	fi
+	;;
+*)
+	echo "usage: usb-mode [device|host]" >&2
+	exit 2
+	;;
+esac

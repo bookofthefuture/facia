@@ -1,0 +1,41 @@
+--- a/drivers/mtd/spi-nor/spi-nor.c
++++ b/drivers/mtd/spi-nor/spi-nor.c
+@@ -2322,6 +2322,7 @@
+ 	{ "XM25QH64A",  INFO(0x207017, 0, 64 * 1024, 128, SECT_4K | SPI_NOR_DUAL_READ | SPI_NOR_QUAD_READ) },
+ 	{ "XM25QH64C",  INFO(0x204017, 0, 64 * 1024, 128, SECT_4K | SPI_NOR_DUAL_READ | SPI_NOR_QUAD_READ) },
+ 	{ "XM25QH128A", INFO(0x207018, 0, 64 * 1024, 256, SECT_4K | SPI_NOR_DUAL_READ | SPI_NOR_QUAD_READ) },
++	{ "XM25QH128C", INFO(0x204018, 0, 64 * 1024, 256, SECT_4K | SPI_NOR_DUAL_READ | SPI_NOR_QUAD_READ) },	/* gt-display: F900CAN flash, in stock's table */
+ 	{ "XM25QH256B", INFO(0x206019, 0, 64 * 1024, 512, SECT_4K | SPI_NOR_DUAL_READ | SPI_NOR_QUAD_READ) },
+ 
+ 	/*GFX*/
+@@ -3253,6 +3254,19 @@
+ }
+ #endif
+ 
++/*
++ * gt-display: the SPI NOR holds the stock firmware and U-Boot environment. Keep it
++ * read-only unless "spi_nor_writable=1" is on the kernel command line, so stock
++ * programs run for testing can't write to it.
++ */
++static bool spi_nor_writable;
++static int __init spi_nor_writable_setup(char *s)
++{
++	spi_nor_writable = (s && *s == '1');
++	return 1;
++}
++__setup("spi_nor_writable=", spi_nor_writable_setup);
++
+ int spi_nor_scan(struct spi_nor *nor, const char *name, enum read_mode mode)
+ {
+ 	const struct flash_info *info = NULL;
+@@ -3328,6 +3342,10 @@
+ 	mtd->type = MTD_NORFLASH;
+ 	mtd->writesize = 1;
+ 	mtd->flags = MTD_CAP_NORFLASH;
++	if (!spi_nor_writable) {
++		mtd->flags &= ~MTD_WRITEABLE;
++		dev_info(dev, "read-only (spi_nor_writable=1 to allow writes)\n");
++	}
+ 	mtd->size = info->sector_size * info->n_sectors;
+ 	mtd->_erase = spi_nor_erase;
+ 	mtd->_erase_4k = spi_nor_erase_4k;

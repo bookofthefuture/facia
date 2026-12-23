@@ -1,0 +1,4 @@
+#!/bin/sh
+# bootmark LABEL: note the time since the kernel started in /tmp/boot.log (boot-time profiling).
+read up _ < /proc/uptime
+echo "$up $*" >> /tmp/boot.log

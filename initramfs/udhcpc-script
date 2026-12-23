@@ -1,0 +1,21 @@
+#!/bin/sh
+# udhcpc's script for wlan1 (home Wi-Fi, see facia-up start_sta): set the address, a default route
+# through the home router, and note the address in /tmp/home-wifi.ip.
+case "$1" in
+deconfig)
+	ip addr flush dev "$interface"
+	ip link set "$interface" up
+	rm -f /tmp/home-wifi.ip
+	;;
+bound|renew)
+	ip addr flush dev "$interface"
+	ip addr add "$ip/${mask:-24}" dev "$interface"
+	if [ -n "$router" ]; then
+		ip route del default 2>/dev/null
+		ip route add default via ${router%% *} dev "$interface"
+	fi
+	echo "$ip" > /tmp/home-wifi.ip
+	echo "$(date +%T) home Wi-Fi: $ip" >> /tmp/facia-up.log
+	;;
+esac
+exit 0

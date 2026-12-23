@@ -1,0 +1,19 @@
+#!/bin/sh
+# remote-shell [on|off|apply]: the telnet shell (root, no password).
+# Always on the USB link (192.168.7.2: a cable to a PC means someone has the unit in their hands).
+# Also on Wi-Fi (the access point and home Wi-Fi) while /mnt/sd/remote-shell exists, which is what
+# Workshop > System > "Remote shell over Wi-Fi" switches. Off by default: anyone who has the Wi-Fi
+# key would get a root shell.
+F=/mnt/sd/remote-shell
+case "$1" in
+on)	touch $F; sync ;;
+off)	rm -f $F; sync ;;
+esac
+export PATH=$PATH:/facia/opt/facia/bin	# + tools in the userland image
+killall telnetd 2>/dev/null && sleep 0.3
+if [ -f $F ]; then
+	telnetd -l /bin/sh
+else
+	telnetd -b 192.168.7.2 -l /bin/sh 2>/dev/null	# fails, harmlessly, with no USB link
+fi
+exit 0

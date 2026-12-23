@@ -1,0 +1,50 @@
+#!/bin/sh
+# bt-up: power the RTL8733BS Bluetooth core and attach it as hci0 (Realtek H5 on uart3, the
+# port stock's gocsdk uses). rtk_hciattach downloads /lib/firmware/rtlbt/rtl8733bs_fw.
+#   bt-up        power on, attach, bring hci0 up
+#   bt-up off    detach and power off
+PATH=/sbin:/usr/sbin:/bin:/usr/bin
+TTY=/dev/ttyS3
+
+rfk() {
+	for r in /sys/class/rfkill/rfkill*; do
+		[ "$(cat $r/name)" = sunxi-bt ] && echo $r && return
+	done
+}
+R=$(rfk)
+
+case "$1" in
+off)
+	killall rtk_hciattach 2>/dev/null
+	for i in 1 2 3 4 5 6 7 8 9 10; do [ -e /sys/class/bluetooth/hci0 ] || break; sleep 1; done
+	[ -n "$R" ] && echo 0 > $R/state
+	exit 0 ;;
+"") ;;
+*)	echo "usage: bt-up [off]"; exit 1 ;;
+esac
+
+[ -e /sys/class/bluetooth/hci0 ] && { echo "bt-up: hci0 already up"; hcitool-min up; exit 0; }
+[ -n "$R" ] || { echo "bt-up: no sunxi-bt rfkill"; exit 1; }
+mkdir -p /mnt/sd/bt 2>/dev/null
+# Power-cycle the core so the firmware download starts from the ROM. At 1.5 Mbaud with no flow
+# control the download occasionally fails (about 1 in 3 at first measure): try three times.
+for try in 1 2 3; do
+	killall rtk_hciattach 2>/dev/null
+	echo 0 > $R/state; sleep 1
+	echo 1 > $R/state; sleep 1
+	rtk_hciattach -n -s 115200 $TTY rtk_h5 > /tmp/rtk_hciattach.log 2>&1 &
+	for i in $(seq 1 20); do
+		[ -e /sys/class/bluetooth/hci0 ] && break
+		pgrep -x rtk_hciattach >/dev/null || break	# gave up
+		sleep 1
+	done
+	[ -e /sys/class/bluetooth/hci0 ] && break
+	echo "bt-up: attach attempt $try failed"
+done
+if [ ! -e /sys/class/bluetooth/hci0 ]; then
+	echo "bt-up: hci0 didn't appear; log:"
+	tail -15 /tmp/rtk_hciattach.log
+	exit 1
+fi
+sleep 1
+hcitool-min up

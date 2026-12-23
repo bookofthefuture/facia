@@ -1,0 +1,28 @@
+#!/bin/sh
+# stockpeek: boot the STOCK firmware with a register logger running beside it.
+# Mounts the microSD, starts /sd/peek/loop.sh (logs the codec registers and the audio pins to
+# the card), then hands over to the stock root filesystem exactly as U-Boot's arguments ask
+# (root=/dev/mtdblock3, init=/pseudo_init). Nothing on the flash is changed.
+export PATH=/bin
+mkdir -p /proc /dev /sd /dbg /p /newroot
+mount -t proc proc /proc
+mount -t devtmpfs devtmpfs /dev
+# the stock kernel may find the card late: wait up to 20 s, either device name
+i=0
+while [ $i -lt 200 ]; do
+	for d in /dev/mmcblk0p1 /dev/mmcblk1p1; do
+		[ -b $d ] && mount -t vfat $d /sd && break 2
+	done
+	sleep 0.1
+	i=$((i+1))
+done
+echo "rdinit: card mounted after $i tries; $(ls /dev | grep mmc | tr '\n' ' ')" > /sd/peek/rdinit.txt
+mount -t debugfs none /dbg
+mount -t proc proc /p
+if [ -f /sd/peek/loop.sh ]; then
+	setsid /sd/peek/busybox sh /sd/peek/loop.sh < /dev/null > /dev/null 2>&1 &
+fi
+mount -t squashfs -o ro /dev/mtdblock3 /newroot
+umount /proc
+umount /dev
+exec switch_root /newroot /pseudo_init
