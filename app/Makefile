@@ -5,6 +5,12 @@
 # Build outputs live in ../build/app-host and ../build/app-arm; delete those to start clean.
 ROOT := $(abspath ..)
 LVGL := $(ROOT)/tools/third_party/src/lvgl
+LVGL_TAG := v9.2.2
+# Fetched on first use.
+ifeq ($(wildcard $(LVGL)/lvgl.h),)
+$(info fetching LVGL $(LVGL_TAG) into $(LVGL))
+$(shell git clone -q --depth 1 -b $(LVGL_TAG) https://github.com/lvgl/lvgl.git $(LVGL) >&2)
+endif
 ZCAN := $(ROOT)/tools/zcan
 ARMBIN := $(ROOT)/tools/third_party/toolchain/armv7-eabihf--glibc--stable-2018.02-2/bin
 
