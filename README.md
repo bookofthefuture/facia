@@ -50,12 +50,10 @@ On Linux (WSL works). Roughly:
 
 1. The kernel: the YuzukiHD TinyVision SDK (Linux 4.9.191) with the patches in `kernel/patches`;
    see [`docs/kernel-build.md`](docs/kernel-build.md).
-2. A few vendor kernel modules (accelerometer, audio mux, GPIO detection) are copied from your own
-   unit's stock firmware into `firmware/f900can-extract/`: they aren't in this repository.
-3. `make -C app arm` (the dashboard), `tools/build_test_bootimg.sh` (kernel and initramfs:
+2. `make -C app arm` (the dashboard), `tools/build_test_bootimg.sh` (kernel and initramfs:
    `build/test-boot.img`), `tools/build_userland.sh` (Buildroot userland: Android Auto, Bluetooth,
    the dashcam: `build/userland-nomusic/images/rootfs.squashfs`).
-4. On a FAT32 or exFAT microSD card: `boot.img` and `userland.squashfs`, plus your settings
+3. On a FAT32 or exFAT microSD card: `boot.img` and `userland.squashfs`, plus your settings
    ([`docs/examples/car.conf`](docs/examples/car.conf) as `car.conf`) and, if you like, a brand pack.
 
 `make -C app` also builds the dashboard for a PC (SDL), with a simulated bus, for working on screens.

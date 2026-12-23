@@ -75,7 +75,9 @@ mkdir -p "$STAGE/lib/modules/extra"
 grep -v '^#' "$ROOT/initramfs/modules-extra" | while read -r m; do
 	[ -n "$m" ] || continue
 	case "$m" in
-	stock/*) src="$STOCK/${m#stock/}" ;;
+	stock/*)	# optional: only stock-up (running the stock programs, for testing) loads these
+		src="$STOCK/${m#stock/}"
+		[ -f "$src" ] || { echo "note: $m not found (from the unit's stock firmware; only stock-up uses it): skipped"; continue; } ;;
 	ext/*) src="$ROOT/build/ext-modules/${m#ext/}" ;;
 	*) src="$K/$m" ;;
 	esac
